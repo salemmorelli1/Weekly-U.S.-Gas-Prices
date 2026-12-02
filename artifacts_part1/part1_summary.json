@@ -1,22 +1,18 @@
 {
   "script_version": "GAS_PART1_V3_POINT_IN_TIME_FEATURES",
-  "run_utc": "2026-11-25T00:59:30.613539+00:00",
-  "n_weeks": 1404,
-  "n_labeled_rows": 1403,
+  "run_utc": "2026-12-02T14:15:37.698501+00:00",
+  "n_weeks": 1405,
+  "n_labeled_rows": 1404,
   "n_live_rows": 1,
   "live_week_dates": [
-    "2026-11-23"
+    "2026-11-30"
   ],
-  "n_features": 98,
+  "n_features": 94,
   "feature_names": [
     "eia_gas_days_supply",
     "eia_gas_stocks_total_zscore",
-    "eia_crude_stocks_zscore",
     "eia_total_pet_stocks_zscore",
     "eia_gas_demand_trend",
-    "eia_gas_chg_1w",
-    "eia_gas_chg_4w",
-    "eia_gas_chg_12w",
     "gas_us_avg_current",
     "gas_us_avg_lag_1w",
     "gas_us_avg_ret_1w",
@@ -109,21 +105,21 @@
     "eia_days_supply_z"
   ],
   "target_col": "target_gas_price",
-  "target_mean": 2.6273271560940845,
-  "target_std": 0.7783824795535936,
+  "target_mean": 2.6278169515669516,
+  "target_std": 0.7783214361608989,
   "target_min": 1.042,
   "target_max": 4.844,
   "date_range": {
     "start": "2000-01-03",
-    "end": "2026-11-23"
+    "end": "2026-11-30"
   },
   "high_nan_features": {},
   "horizon_weeks": 1,
   "predictive_regime_features_enabled": false,
   "non_vintage_macro_features_enabled": false,
-  "feature_matrix_sha256": "211c1feb7e7ce35f426286ff5baa02e8b5ae220acd99235e4adc240ea5799fa5",
-  "target_sha256": "0c4ed04923bc05f38235a5fff1c32c3127dc560e9e5667fcd8ec7bf688fa2ef0",
-  "pipeline_run_id": "45522225583",
+  "feature_matrix_sha256": "eb693498df0c0940a007e5337e818310b9fce0962df5a85ea6d98db6db461afc",
+  "target_sha256": "13e75eea7791980532ea67185e200db0ccab3cdf9c08383e5e4fbc26ef526758",
+  "pipeline_run_id": "46897949123",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "131db9a5ff994351325d65ce4744912b233f55c9"
+  "source_code_sha": "72ed40c8e21d50dede252efc190d9f50c39e18b6"
 }

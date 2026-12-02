@@ -1,6 +1,6 @@
 {
   "script_version": "GAS_PART3_V3_VERIFIED_FUSION",
-  "run_utc": "2026-11-25T01:00:50.353323+00:00",
+  "run_utc": "2026-12-02T14:16:40.469864+00:00",
   "active_sleeves": [
     "part2"
   ],
@@ -8,36 +8,36 @@
     "part2": 1.0
   },
   "latest_prediction": {
-    "decision_date": "2026-11-24",
-    "target_date": "2026-11-30",
-    "anchor_week": "2026-11-23",
+    "decision_date": "2026-12-02",
+    "target_date": "2026-12-07",
+    "anchor_week": "2026-11-30",
     "is_live_forecast": 1,
-    "pred_fusion": 3.461,
-    "pred_candidate": 3.4018,
-    "pred_persistence": 3.461,
+    "pred_fusion": 3.315,
+    "pred_candidate": 3.2478,
+    "pred_persistence": 3.315,
     "confidence": "NOT_VALIDATED",
-    "regime": "NORMAL__STATE_0",
+    "regime": "NORMAL__STATE_1",
     "operator_validated": false,
     "publication_mode": "FAIL_CLOSED_PERSISTENCE",
-    "pipeline_run_id": "45522225583",
+    "pipeline_run_id": "46897949123",
     "pipeline_run_attempt": "1",
-    "source_code_sha": "131db9a5ff994351325d65ce4744912b233f55c9"
+    "source_code_sha": "72ed40c8e21d50dede252efc190d9f50c39e18b6"
   },
-  "prediction_log_rows": 13,
+  "prediction_log_rows": 14,
   "operator_validated": false,
   "publication_mode": "FAIL_CLOSED_PERSISTENCE",
   "fusion_operator_validation": {
     "operator_validated": false,
-    "ensemble_rmse": 0.14929540674906983,
-    "persistence_rmse": 0.12723819274222536,
-    "paired_p_value": 0.9835178222052149,
+    "ensemble_rmse": 0.14415683066564608,
+    "persistence_rmse": 0.12833617212977438,
+    "paired_p_value": 0.9590385713683891,
     "paired_test_method": "DIEBOLD_MARIANO_HLN_HAC",
     "positive_folds": 0,
     "required_positive_folds": 3,
     "n_paired": 52
   },
-  "fusion_oof_sha256": "33fc980598b606dbcfe29f6c66f0c045353bc2a89fa23e5c4b43f46c61f50d01",
-  "pipeline_run_id": "45522225583",
+  "fusion_oof_sha256": "852cd4bb3491e9c5e350a33b924b36821356792cc58354840c391a654032c84e",
+  "pipeline_run_id": "46897949123",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "131db9a5ff994351325d65ce4744912b233f55c9"
+  "source_code_sha": "72ed40c8e21d50dede252efc190d9f50c39e18b6"
 }
