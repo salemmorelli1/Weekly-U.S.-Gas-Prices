@@ -1,6 +1,6 @@
 {
   "schema_version": "GAS_RELEASE_MANIFEST_V1",
-  "generated_utc": "2026-12-02T14:16:41.880743+00:00",
+  "generated_utc": "2026-12-03T19:22:12.557019+00:00",
   "pipeline_run_id": "46897949123",
   "prediction_pipeline_run_id": "46897949123",
   "source_observation_date": "2026-11-30",
@@ -37,12 +37,12 @@
       "size_bytes": 972
     },
     "live_attribution_report.json": {
-      "sha256": "a9b47c109f845551450cbf3318319eb565a5ebe2c708951aa36e4469cb0106a9",
-      "size_bytes": 1806
+      "sha256": "87c19c3163f599ed7e629e1e70c67d042bb1814221f122fc97c3be550b1fc2a1",
+      "size_bytes": 1820
     },
     "live_attribution_tape.csv": {
-      "sha256": "ea5ceca04e82f04cd936574c13c9aea3e0f1bff50b8b8a62d2330b295bcb838b",
-      "size_bytes": 4333
+      "sha256": "749fbcabc2118225a0571671ea196c09276fff114c03a1d74d726acd65819612",
+      "size_bytes": 4727
     },
     "part0_summary.json": {
       "sha256": "ba72d1480bab708ca707427a0a2e3bf0e60eb2457483cc053924ebb510ce7571",
@@ -61,8 +61,9 @@
       "size_bytes": 359
     },
     "prediction_log.csv": {
-      "sha256": "cfc19ce1bdb6d31e715857a36818dcd288bedc999c3b894a7767ae460ea84140",
-      "size_bytes": 4007
+      "sha256": "ef3389bf10246d19c95595570de26fbcbb0df5d17d97a276e8be016efc00a6a9",
+      "size_bytes": 4041
     }
-  }
+  },
+  "last_backfill_run_id": "47184149055"
 }
