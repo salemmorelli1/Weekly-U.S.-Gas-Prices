@@ -1,6 +1,6 @@
 {
   "script_version": "GAS_PART9_V3_HAC_ELIGIBLE_COHORT",
-  "run_utc": "2026-12-03T19:22:12.105862+00:00",
+  "run_utc": "2026-12-09T02:02:56.624932+00:00",
   "n_realized": 11,
   "all_time_metrics": {
     "mae": 0.1083,
@@ -73,7 +73,7 @@
   },
   "beats_naive_pct": 0.0,
   "cohort_contract": "prospective_exact_target_only",
-  "pipeline_run_id": "47184149055",
+  "pipeline_run_id": "48209480680",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "262fb582253db9433f4eddb998101d33bb09141b"
+  "source_code_sha": "4db4a97c8b357c365e0f6817c9bc7b64ae941a4a"
 }

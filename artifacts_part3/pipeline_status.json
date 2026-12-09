@@ -1,11 +1,11 @@
 {
   "status": "SUCCESS",
-  "source_observation_date": "2026-11-30",
-  "target_date": "2026-12-07",
+  "source_observation_date": "2026-12-07",
+  "target_date": "2026-12-14",
   "operator_validated": false,
   "publication_mode": "FAIL_CLOSED_PERSISTENCE",
-  "prediction_pipeline_run_id": "46897949123",
-  "pipeline_run_id": "46897949123",
+  "prediction_pipeline_run_id": "48209480680",
+  "pipeline_run_id": "48209480680",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "72ed40c8e21d50dede252efc190d9f50c39e18b6"
+  "source_code_sha": "4db4a97c8b357c365e0f6817c9bc7b64ae941a4a"
 }
