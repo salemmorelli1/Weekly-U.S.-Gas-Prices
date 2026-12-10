@@ -1,53 +1,53 @@
 {
   "script_version": "GAS_PART9_V3_HAC_ELIGIBLE_COHORT",
-  "run_utc": "2026-12-09T02:02:56.624932+00:00",
-  "n_realized": 11,
+  "run_utc": "2026-12-10T07:24:29.125173+00:00",
+  "n_realized": 12,
   "all_time_metrics": {
-    "mae": 0.1083,
-    "rmse": 0.1303,
-    "mape": 2.8487,
-    "dir_acc": 0.0909,
-    "n_realized": 11
+    "mae": 0.1009,
+    "rmse": 0.1249,
+    "mape": 2.6619,
+    "dir_acc": 0.0833,
+    "n_realized": 12
   },
   "naive_metrics": {
-    "mae": 0.1083,
-    "rmse": 0.1303,
-    "mape": 2.8487,
-    "dir_acc": 0.0909
+    "mae": 0.1009,
+    "rmse": 0.1249,
+    "mape": 2.6619,
+    "dir_acc": 0.0833
   },
   "rolling_metrics": {
     "rolling_4w": {
-      "mae": 0.1703,
-      "rmse": 0.1715,
-      "mape": 4.7831,
+      "mae": 0.1352,
+      "rmse": 0.1521,
+      "mape": 3.8921,
       "dir_acc": 0.0,
       "n": 4
     },
     "rolling_8w": {
-      "mae": 0.1053,
-      "rmse": 0.1295,
-      "mape": 2.8916,
+      "mae": 0.1069,
+      "rmse": 0.1297,
+      "mape": 2.9464,
       "dir_acc": 0.125,
       "n": 8
     },
     "rolling_13w": {
-      "mae": 0.1083,
-      "rmse": 0.1303,
-      "mape": 2.8487,
-      "dir_acc": 0.0909,
-      "n": 11
+      "mae": 0.1009,
+      "rmse": 0.1249,
+      "mape": 2.6619,
+      "dir_acc": 0.0833,
+      "n": 12
     },
     "rolling_26w": {
-      "mae": 0.1083,
-      "rmse": 0.1303,
-      "mape": 2.8487,
-      "dir_acc": 0.0909,
-      "n": 11
+      "mae": 0.1009,
+      "rmse": 0.1249,
+      "mape": 2.6619,
+      "dir_acc": 0.0833,
+      "n": 12
     }
   },
   "diebold_mariano": {
     "dm_method": "DIEBOLD_MARIANO_HLN_HAC",
-    "dm_n": 11,
+    "dm_n": 12,
     "dm_alpha": 0.1,
     "dm_hac_lags": 2,
     "dm_mean_loss_advantage": 0.0,
@@ -64,16 +64,16 @@
   },
   "model_health": {
     "health_status": "INSUFFICIENT_DATA",
-    "n_realized": 11,
+    "n_realized": 12,
     "min_required": 52,
     "issues": [
-      "Only 11 realized observations (min 52)"
+      "Only 12 realized observations (min 52)"
     ],
     "recommendation": "Continue accumulating live data before evaluation."
   },
   "beats_naive_pct": 0.0,
   "cohort_contract": "prospective_exact_target_only",
-  "pipeline_run_id": "48209480680",
+  "pipeline_run_id": "48495292063",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "4db4a97c8b357c365e0f6817c9bc7b64ae941a4a"
+  "source_code_sha": "e4659cb477d5dec61511f68d720769017b004565"
 }
