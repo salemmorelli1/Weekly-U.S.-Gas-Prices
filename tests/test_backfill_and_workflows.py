@@ -10,7 +10,7 @@ import gas_part9_live_attribution as part9
 
 def _ledger_row(**overrides):
     row = {
-        "decision_date": "2026-09-08",
+        "decision_date": "2026-09-09",
         "target_date": "2026-09-14",
         "anchor_week": "2026-09-07",
         "week_date": "2026-09-07",
@@ -20,7 +20,7 @@ def _ledger_row(**overrides):
         "pred_persistence": 3.9,
         "actual": np.nan,
         "schema_version": "V2_RELEASE_LEDGER",
-        "run_utc": "2026-09-08T19:00:00+00:00",
+        "run_utc": "2026-09-09T19:00:00+00:00",
         "pipeline_run_id": "test-run",
         "source_code_sha": "a" * 40,
     }
@@ -78,10 +78,10 @@ def test_part9_cohort_contains_only_eligible_realized_rows(tmp_path):
     pd.DataFrame([valid, legacy]).to_csv(path, index=False)
     cohort = part9.load_realized_rows(path)
     assert len(cohort) == 1
-    assert cohort.iloc[0]["decision_date"] == "2026-09-08"
+    assert cohort.iloc[0]["decision_date"] == "2026-09-09"
 
 
-def test_attribution_preserves_integer_counts_and_stored_direction():
+def test_attribution_uses_frozen_prices_even_if_cached_direction_is_wrong():
     frame = pd.DataFrame(
         {
             "actual": [4.0, 4.1],
@@ -92,7 +92,8 @@ def test_attribution_preserves_integer_counts_and_stored_direction():
     )
     all_time = part9.compute_all_time_metrics(frame)
     rolling = part9.compute_rolling_metrics(frame, (4,))
-    assert all_time["dir_acc"] == 0.5
+    assert all_time["dir_acc"] == 1.0
+    assert rolling["rolling_4w"]["dir_acc"] == 1.0
     assert all_time["n_realized"] == 2
     assert rolling["rolling_4w"]["n"] == 2
     assert isinstance(rolling["rolling_4w"]["n"], int)

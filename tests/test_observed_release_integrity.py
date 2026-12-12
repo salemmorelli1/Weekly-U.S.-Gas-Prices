@@ -15,9 +15,9 @@ from gas_time_contract import protocol_eligible_record, sha256_file, strict_json
 
 
 def ledger_row(**overrides):
-    row = dict(decision_date='2026-09-08', anchor_week='2026-09-07', target_date='2026-09-14',
+    row = dict(decision_date='2026-09-09', anchor_week='2026-09-07', target_date='2026-09-14',
                is_live_forecast=1, pred_fusion=4.0, pred_persistence=3.9, actual=np.nan,
-               schema_version='V2_RELEASE_LEDGER', run_utc='2026-09-08T19:00:00Z',
+               schema_version='V2_RELEASE_LEDGER', run_utc='2026-09-09T19:00:00Z',
                pipeline_run_id='audit', source_code_sha='a'*40)
     return {**row, **overrides}
 

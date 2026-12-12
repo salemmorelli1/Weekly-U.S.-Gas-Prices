@@ -36,6 +36,12 @@ published forecast is fail-closed to persistence. Optional XGBoost and LSTM
 sleeves cannot activate unless the core gate has already passed; missing
 evidence fails closed.
 
+Direction is scored against the observed price at each forecast's own origin.
+The optional blend selects its members and weights separately for each validation
+fold using only earlier folds. The live attribution report scores the published
+price from `pred_fusion` and reports the frozen learned candidate under
+`candidate_vs_persistence`, using the same realized targets for both sides.
+
 Regular FRED monthly and quarterly macro histories are current-vintage series:
 their period labels predate publication and past values can be revised. They
 remain available for diagnostics but are excluded from predictive features
