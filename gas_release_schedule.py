@@ -20,9 +20,9 @@ from zoneinfo import ZoneInfo
 
 EASTERN = ZoneInfo("America/New_York")
 CALENDAR_SOURCE = "https://www.eia.gov/petroleum/gasdiesel/schedule.php"
-CALENDAR_REVIEWED = "2026-10-13"
+CALENDAR_REVIEWED = "2026-12-12"
 CALENDAR_FIRST_WEEK = date(2025, 1, 6)
-CALENDAR_LAST_WEEK = date(2027, 1, 18)
+CALENDAR_LAST_WEEK = date(2028, 1, 17)
 SCHEDULE_EXPRESSIONS = {"30 11 * * 2", "30 11 * * 3"}
 
 # (Monday reference week, alternate publication date, EIA holiday label).
@@ -39,6 +39,12 @@ HOLIDAY_RELEASES = {
     date(2026, 9, 7): (date(2026, 9, 9), "Labor Day"),
     date(2026, 10, 12): (date(2026, 10, 14), "Columbus Day"),
     date(2027, 1, 18): (date(2027, 1, 20), "Martin Luther King Jr. Day"),
+    date(2027, 2, 15): (date(2027, 2, 17), "President's Day"),
+    date(2027, 5, 31): (date(2027, 6, 2), "Memorial Day"),
+    date(2027, 7, 5): (date(2027, 7, 7), "Independence Day"),
+    date(2027, 9, 6): (date(2027, 9, 8), "Labor Day"),
+    date(2027, 10, 11): (date(2027, 10, 13), "Columbus Day"),
+    date(2028, 1, 17): (date(2028, 1, 19), "Martin Luther King Jr. Day"),
 }
 
 

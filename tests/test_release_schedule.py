@@ -53,6 +53,7 @@ def test_direct_runner_skips_unpublished_release(clock):
     [
         "2026-10-14T11:30:00-04:00",
         "2026-10-06T11:30:00-04:00",
+        "2027-01-26T11:30:00-05:00",  # First ordinary Tuesday beyond the previous schedule.
         "2025-01-21T11:30:00-05:00",  # EIA's explicit Tuesday exception.
     ],
 )
@@ -75,6 +76,12 @@ def test_direct_runner_accepts_due_release(clock):
         ("2026-09-07", "2026-09-09"),
         ("2026-10-12", "2026-10-14"),
         ("2027-01-18", "2027-01-20"),
+        ("2027-02-15", "2027-02-17"),
+        ("2027-05-31", "2027-06-02"),
+        ("2027-07-05", "2027-07-07"),
+        ("2027-09-06", "2027-09-08"),
+        ("2027-10-11", "2027-10-13"),
+        ("2028-01-17", "2028-01-19"),
     ],
 )
 def test_published_eia_exceptions(reference, release):
@@ -98,7 +105,7 @@ def test_release_clock_uses_eastern_and_dst(clock, due, release_at):
     assert result.scheduled_release_at_eastern == release_at
 
 
-@pytest.mark.parametrize("reference", ["2024-12-30", "2027-01-25", "2026-10-13"])
+@pytest.mark.parametrize("reference", ["2024-12-30", "2028-01-24", "2026-10-13"])
 def test_unreviewed_or_non_monday_calendar_is_rejected(reference):
     with pytest.raises(ValueError):
         schedule.expected_release_at(date.fromisoformat(reference))
