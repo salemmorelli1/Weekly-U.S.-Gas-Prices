@@ -31,36 +31,9 @@ Pipeline position: EIGHTH (optional) — after Part2b, before Part3.
 """
 from __future__ import annotations
 
-import sys as _sys
-import os as _os
+from gas_colab import IN_COLAB as _IN_COLAB, initialize
 
-_IN_COLAB = "google.colab" in _sys.modules
-_DRIVE_ROOT = _os.environ.get(
-    "GASPRICE_ROOT",
-    "/content/drive/MyDrive/GasPriceForecast" if _IN_COLAB
-    else _os.path.join(_os.path.expanduser("~"), "GasPriceForecast"),
-)
-
-
-def _colab_init(extra_packages=None):
-    if _IN_COLAB:
-        if not _os.path.exists("/content/drive/MyDrive"):
-            from google.colab import drive
-            drive.mount("/content/drive")
-        _os.makedirs(_DRIVE_ROOT, exist_ok=True)
-        _os.environ.setdefault("GASPRICE_ROOT", _DRIVE_ROOT)
-    if extra_packages:
-        import importlib, subprocess
-        for pkg in extra_packages:
-            mod = pkg.split("[")[0].replace("-", "_").split("==")[0]
-            try:
-                importlib.import_module(mod)
-            except ImportError:
-                subprocess.run([_sys.executable, "-m", "pip", "install", pkg, "-q"],
-                               capture_output=True)
-
-
-_colab_init(extra_packages=["torch", "scikit-learn", "pyarrow"])
+initialize(["torch", "scikit-learn", "pyarrow"])
 
 import json, os, warnings
 from dataclasses import asdict, dataclass
@@ -323,16 +296,11 @@ def load_features(part1_dir: Path) -> Tuple[pd.DataFrame, pd.Series]:
 
 
 def part2b_gate_passed(part2b_dir: Path) -> Tuple[bool, str]:
-    """
-    FIX (Audit 2026-08, mirrors PriceCall Part-46 audit):
-    The module docstring has always said 'Activate this sleeve only after
-    Part2b's xgb_sleeve_recommended = true' — but nothing ENFORCED it. Once
-    torch was installed, the LSTM ran unconditionally every week regardless
-    of the upstream gate, burning CI wall time on a sleeve its own contract
-    says is not yet justified. This helper reads Part 2b's fresh summary
-    (Part 2b always runs earlier in the pipeline order) and fails CLOSED on
-    any error: missing file, bad JSON, or missing key all mean 'do not run'.
-    Override for experimentation with GASPRICE_FORCE_LSTM=1.
+    """Train for current use or for an earlier eligible validation fold.
+
+    A past XGBoost qualification can require an LSTM tape for historical
+    scoring even when the live gate is closed. The force override permits
+    research fitting. Publication still requires a fresh qualifying XGBoost run.
     """
     if os.environ.get("GASPRICE_FORCE_LSTM", "").strip() == "1":
         return True, "GASPRICE_FORCE_LSTM=1 override"
@@ -344,10 +312,10 @@ def part2b_gate_passed(part2b_dir: Path) -> Tuple[bool, str]:
             s = json.load(f)
     except Exception as exc:
         return False, f"could not parse {summary_path}: {exc}"
-    rec = bool(s.get("xgb_sleeve_recommended", False)
+    rec = bool((s.get("xgb_sleeve_recommended") is True or s.get("lstm_needed_for_prior_folds") is True)
                and s.get("validation_protocol") == NESTED_PROTOCOL
                and str(s.get("pipeline_run_id")) == pipeline_identity()["pipeline_run_id"])
-    return rec, f"xgb_sleeve_recommended={rec} (source={summary_path})"
+    return rec, f"XGBoost qualified for the current or an earlier fold: {rec} ({summary_path})"
 
 
 def load_baseline_rmse(part2_dir: Path, part2b_dir: Path) -> Tuple[Optional[float], Optional[float]]:
@@ -501,7 +469,15 @@ def main() -> int:
     lstm_rmse = float(np.sqrt(np.mean((oof.actual - oof.pred_lstm) ** 2)))
     base_rmse, xgb_rmse = load_baseline_rmse(root / cfg.part2_dir_name, root / cfg.part2b_dir_name)
     core = json.loads((root / cfg.part2_dir_name / "gas_part2_summary.json").read_text())
+    if comparable:
+        base_rmse = candidate_gate(core_oof, "pred_ensemble").get("ensemble_rmse")
+        xgb_rmse = candidate_gate(xgb_oof, "pred_xgb_ensemble").get("ensemble_rmse")
+    xgb_path = root / cfg.part2b_dir_name / "gas_part2b_summary.json"
+    xgb_summary = json.loads(xgb_path.read_text(encoding="utf-8")) if xgb_path.is_file() else {}
     recommended = bool(comparable and validation["operator_validated"]
+                       and xgb_summary.get("xgb_sleeve_recommended") is True
+                       and xgb_summary.get("pipeline_run_id") == identity["pipeline_run_id"]
+                       and xgb_summary.get("validation_protocol") == NESTED_PROTOCOL
                        and core.get("operator_validation", {}).get("operator_validated", False)
                        and base_rmse is not None and xgb_rmse is not None
                        and lstm_rmse < min(base_rmse, xgb_rmse))

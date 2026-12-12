@@ -9,6 +9,19 @@ from scipy import stats
 TEST_METHOD = "DIEBOLD_MARIANO_HLN_HAC"
 
 
+def directional_accuracy(actual: np.ndarray, forecast: np.ndarray, origin: np.ndarray) -> float:
+    """Score up, down, or unchanged against the price known for each forecast."""
+    actual, forecast, origin = (np.asarray(x, dtype=float) for x in (actual, forecast, origin))
+    if actual.ndim != 1 or actual.shape != forecast.shape or actual.shape != origin.shape:
+        raise ValueError("actual, forecast, and origin must be aligned one-dimensional arrays")
+    valid = np.isfinite(actual) & np.isfinite(forecast) & np.isfinite(origin)
+    if not valid.any():
+        return np.nan
+    observed_change = np.sign(actual[valid] - origin[valid])
+    predicted_change = np.sign(forecast[valid] - origin[valid])
+    return float(np.mean(observed_change == predicted_change))
+
+
 def _automatic_hac_lags(n_observations: int, horizon: int) -> int:
     """Return a conservative Newey-West bandwidth for weekly loss differences."""
     rule_of_thumb = int(np.floor(4 * (n_observations / 100.0) ** (2.0 / 9.0)))

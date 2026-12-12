@@ -28,36 +28,9 @@ Pipeline position: SIXTH — after Part1.
 """
 from __future__ import annotations
 
-import sys as _sys
-import os as _os
+from gas_colab import IN_COLAB as _IN_COLAB, initialize
 
-_IN_COLAB = "google.colab" in _sys.modules
-_DRIVE_ROOT = _os.environ.get(
-    "GASPRICE_ROOT",
-    "/content/drive/MyDrive/GasPriceForecast" if _IN_COLAB
-    else _os.path.join(_os.path.expanduser("~"), "GasPriceForecast"),
-)
-
-
-def _colab_init(extra_packages=None):
-    if _IN_COLAB:
-        if not _os.path.exists("/content/drive/MyDrive"):
-            from google.colab import drive
-            drive.mount("/content/drive")
-        _os.makedirs(_DRIVE_ROOT, exist_ok=True)
-        _os.environ.setdefault("GASPRICE_ROOT", _DRIVE_ROOT)
-    if extra_packages:
-        import importlib, subprocess
-        for pkg in extra_packages:
-            mod = pkg.split("[")[0].replace("-", "_").split("==")[0]
-            try:
-                importlib.import_module(mod)
-            except ImportError:
-                subprocess.run([_sys.executable, "-m", "pip", "install", pkg, "-q"],
-                               capture_output=True)
-
-
-_colab_init(extra_packages=["scikit-learn", "pyarrow"])
+initialize(["scikit-learn", "pyarrow"])
 
 import json, os, pickle, warnings
 from dataclasses import dataclass
@@ -78,12 +51,12 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from gas_forecast_statistics import TEST_METHOD, compare_squared_errors
+from gas_forecast_statistics import TEST_METHOD, compare_squared_errors, directional_accuracy
 from gas_time_contract import pipeline_identity, sha256_file, strict_json_dump
 
 warnings.filterwarnings("ignore")
 
-SCRIPT_VERSION = "GAS_PART2_V3_HAC_BLOCKED_OOF"
+SCRIPT_VERSION = "GAS_PART2_V4_ISSUE_TIME_SCORING"
 
 
 @dataclass(frozen=True)
@@ -134,34 +107,30 @@ def resolve_project_root(cfg: Part2Config) -> Path:
 
 # ── Metrics ────────────────────────────────────────────────────────────────────
 
-def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
+def compute_metrics(
+    y_true: np.ndarray, y_pred: np.ndarray, origin: np.ndarray | None = None,
+) -> Dict[str, float]:
+    """Level errors use forecast/actual pairs. Direction also needs the issue-time price."""
+    y_true, y_pred = np.asarray(y_true, dtype=float), np.asarray(y_pred, dtype=float)
+    if y_true.ndim != 1 or y_true.shape != y_pred.shape:
+        raise ValueError("actual and forecast must be aligned one-dimensional arrays")
+    direction = directional_accuracy(y_true, y_pred, origin) if origin is not None else np.nan
     mask = np.isfinite(y_true) & np.isfinite(y_pred)
     yt, yp = y_true[mask], y_pred[mask]
-    if len(yt) < 2:
-        return {"mae": np.nan, "rmse": np.nan, "mape": np.nan,
-                "r2": np.nan, "dir_acc": np.nan}
-
-    mae  = float(mean_absolute_error(yt, yp))
-    rmse = float(np.sqrt(mean_squared_error(yt, yp)))
-    mape = float(np.mean(np.abs((yt - yp) / np.where(yt != 0, yt, np.nan)))) * 100
-    r2   = float(r2_score(yt, yp))
-
-    # Directional accuracy: did we correctly predict week-over-week direction?
-    # Requires at least 2 data points; use index-based lag
-    dir_acc = np.nan
-    if len(yt) > 1:
-        true_dir = np.sign(np.diff(yt))
-        pred_dir = np.sign(np.diff(yp))
-        dir_acc  = float(np.mean(true_dir == pred_dir))
-
-    return {"mae": mae, "rmse": rmse, "mape": mape, "r2": r2, "dir_acc": dir_acc}
+    nonzero = yt != 0
+    return {
+        "mae": float(mean_absolute_error(yt, yp)) if yt.size else np.nan,
+        "rmse": float(np.sqrt(mean_squared_error(yt, yp))) if yt.size else np.nan,
+        "mape": float(np.mean(np.abs((yt[nonzero] - yp[nonzero]) / yt[nonzero])) * 100)
+        if nonzero.any() else np.nan,
+        "r2": float(r2_score(yt, yp)) if yt.size >= 2 else np.nan,
+        "dir_acc": direction,
+    }
 
 
-def naive_baseline_metrics(y: np.ndarray) -> Dict[str, float]:
-    """Naive forecast: last week's price = next week's price."""
-    y_naive = np.roll(y, 1)
-    y_naive[0] = np.nan
-    return compute_metrics(y[1:], y_naive[1:])
+def naive_baseline_metrics(y: np.ndarray, origin: np.ndarray) -> Dict[str, float]:
+    """Each row's persistence forecast is its own observed origin, including after gaps."""
+    return compute_metrics(y, origin, origin)
 
 
 # ── Model factory ──────────────────────────────────────────────────────────────
@@ -284,6 +253,22 @@ def split_labeled_live(
 
 # ── Walk-forward training ──────────────────────────────────────────────────────
 
+def ensemble_weights(errors: dict[str, float], method: str) -> dict[str, float]:
+    """Weight by earlier RMSE, splitting weight among perfect fits when present."""
+    if method not in {"equal", "val_rmse"}:
+        raise ValueError(f"Unknown ensemble weighting method: {method}")
+    if method == "val_rmse" and any(np.isfinite(v) for v in errors.values()):
+        perfect = [name for name, rmse in errors.items() if rmse == 0]
+        if perfect:
+            return {name: float(name in perfect) / len(perfect) for name in errors}
+        inverse = {name: 1.0 / rmse if np.isfinite(rmse) and rmse > 0 else 0.0
+                   for name, rmse in errors.items()}
+        total = sum(inverse.values())
+        if total:
+            return {name: weight / total for name, weight in inverse.items()}
+    return {name: 1.0 / len(errors) for name in errors}
+
+
 def walk_forward_train(
     X: pd.DataFrame,
     y: pd.Series,
@@ -332,22 +317,11 @@ def walk_forward_train(
         fold_models = build_models(cfg)
 
         prior_stop = train_end - val_start
-        if prior_stop:
-            inverse = {}
-            for name in model_names:
-                metric = compute_metrics(
-                    y_vals[val_start:train_end], model_oof[name][:prior_stop]
-                )["rmse"]
-                if np.isfinite(metric) and metric > 0:
-                    inverse[name] = 1.0 / metric
-            total = sum(inverse.values())
-            weights_now = (
-                {name: inverse.get(name, 0.0) / total for name in model_names}
-                if total > 0
-                else {name: 1.0 / len(model_names) for name in model_names}
-            )
-        else:
-            weights_now = {name: 1.0 / len(model_names) for name in model_names}
+        prior_errors = {
+            name: compute_metrics(y_vals[val_start:train_end], model_oof[name][:prior_stop])["rmse"]
+            for name in model_names
+        }
+        weights_now = ensemble_weights(prior_errors, cfg.ensemble_weighting)
 
         print(
             f"[Part2] Fold {fold_number}/{len(folds)}: "
@@ -370,24 +344,16 @@ def walk_forward_train(
     ).values.astype(float)
 
     metrics: Dict[str, float] = {}
-    inverse_final: Dict[str, float] = {}
     for name in model_names:
-        values = compute_metrics(actual, model_oof[name])
+        values = compute_metrics(actual, model_oof[name], persistence)
         for metric_name, value in values.items():
             metrics[f"{name}_{metric_name}"] = float(value)
-        rmse = values["rmse"]
-        if np.isfinite(rmse) and rmse > 0:
-            inverse_final[name] = 1.0 / rmse
-
-    total_final = sum(inverse_final.values())
-    weights = (
-        {name: inverse_final.get(name, 0.0) / total_final for name in model_names}
-        if total_final > 0
-        else {name: 1.0 / len(model_names) for name in model_names}
+    weights = ensemble_weights(
+        {name: metrics[f"{name}_rmse"] for name in model_names}, cfg.ensemble_weighting
     )
 
-    ensemble_metrics = compute_metrics(actual, ensemble_oof)
-    persistence_metrics = compute_metrics(actual, persistence)
+    ensemble_metrics = compute_metrics(actual, ensemble_oof, persistence)
+    persistence_metrics = naive_baseline_metrics(actual, persistence)
     for metric_name, value in ensemble_metrics.items():
         metrics[f"ensemble_{metric_name}"] = float(value)
     for metric_name, value in persistence_metrics.items():
@@ -411,7 +377,8 @@ def walk_forward_train(
 
     required_positive = max(1, int(np.ceil(len(folds) * 0.75)))
     operator_validated = bool(
-        np.isfinite(ensemble_metrics["rmse"])
+        paired_test["n"] == len(actual)
+        and np.isfinite(ensemble_metrics["rmse"])
         and np.isfinite(persistence_metrics["rmse"])
         and ensemble_metrics["rmse"] < persistence_metrics["rmse"]
         and np.isfinite(p_value)
@@ -420,6 +387,7 @@ def walk_forward_train(
     )
     metrics.update(
         {
+            "n_paired": paired_test["n"],
             "paired_p_value": p_value,
             "paired_test_statistic": float(paired_test["statistic"]),
             "paired_mean_loss_advantage": float(
@@ -640,6 +608,7 @@ def write_part2_summary(
                                    for k, v in naive_metrics.items()},
         "operator_validation": {
             "operator_validated": bool(val_metrics.get("operator_validated", 0.0)),
+            "n_paired": int(val_metrics["n_paired"]),
             "ensemble_rmse": val_metrics.get("ensemble_rmse"),
             "persistence_rmse": val_metrics.get("persistence_rmse"),
             "paired_p_value": val_metrics.get("paired_p_value"),
@@ -669,6 +638,7 @@ def write_part2_summary(
             "horizon_weeks": cfg.horizon_weeks,
             "min_train_weeks": cfg.min_train_weeks,
             "ensemble_weighting": cfg.ensemble_weighting,
+            "direction_reference": "same_row_observed_origin",
             "gate_window": "expanding_origin_blocked_oof",
             "operator_gate": (
                 "rmse<persistence, one-sided DM-HLN-HAC p<0.10, "
@@ -730,7 +700,7 @@ def main() -> int:
             print(f"  {k}: ${v:.3f}/gal")
 
     # Naive baseline for comparison (labeled rows)
-    naive_metrics = naive_baseline_metrics(y_lab.values)
+    naive_metrics = naive_baseline_metrics(y_lab.values, X_lab["gas_us_avg_current"].to_numpy())
     print(f"\n[Part2] Naive baseline RMSE: {naive_metrics['rmse']:.4f} | "
           f"MAE: {naive_metrics['mae']:.4f}")
 
