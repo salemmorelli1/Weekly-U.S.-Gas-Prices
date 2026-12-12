@@ -302,31 +302,31 @@
         <div class="forecast-route" role="group" aria-labelledby="routeTitle">
           <div class="route-header">
             <div><span>Forecast release contract</span><strong id="routeTitle">Observed Monday → next Monday target</strong></div>
-            <span class="gate-chip" id="heroGate">CANDIDATE NOT VALIDATED</span>
+            <span class="gate-chip" id="heroGate">—</span>
           </div>
           <div class="route-flow">
             <article class="route-card" data-step="1">
               <span class="route-label">Source observation</span>
-              <strong class="route-value" id="heroObserved">$4.168</strong>
-              <span class="route-date" id="heroSource">Week 2026-09-14</span>
+              <strong class="route-value" id="heroObserved">—</strong>
+              <span class="route-date" id="heroSource">—</span>
               <span class="route-note">EIA U.S. regular conventional retail price known at decision time</span>
             </article>
             <article class="route-card candidate" data-step="2">
               <span class="route-label">Learned candidate</span>
-              <strong class="route-value" id="heroCandidate">$4.053</strong>
+              <strong class="route-value" id="heroCandidate">—</strong>
               <span class="route-date">Blocked out-of-sample gate</span>
               <span class="route-note">Must beat same-date persistence before promotion</span>
             </article>
             <article class="route-card published" data-step="3">
               <span class="route-label">Published forecast</span>
-              <strong class="route-value" id="heroForecast">$4.168</strong>
-              <span class="route-date" id="heroTarget">Target 2026-09-21</span>
+              <strong class="route-value" id="heroForecast">—</strong>
+              <span class="route-date" id="heroTarget">—</span>
               <span class="route-note">Immutable target-keyed release; no browser override</span>
             </article>
           </div>
-          <div class="gate-band"><strong id="heroPublicationMode">FAIL-CLOSED · PERSISTENCE</strong><span>The learned model remains advisory because its validation evidence does not clear the benchmark gate.</span></div>
+          <div class="gate-band"><strong id="heroPublicationMode">—</strong><span>The release gate compares the candidate with same-week persistence.</span></div>
         </div>
-        <div class="visual-caption"><strong>Governed national forecast</strong><span id="heroDecision">Decision 2026-09-15</span><br>Every displayed value comes from the committed release ledger.</div>
+        <div class="visual-caption"><strong>Governed national forecast</strong><span id="heroDecision">—</span><br>Every displayed value comes from the committed release ledger.</div>
       </div>
     </section>
 
@@ -340,13 +340,13 @@
     </nav>
 
     <section class="panel active" id="overview" role="tabpanel" aria-labelledby="tab-overview">
-      <div class="status-strip"><span id="snapshotDate">Committed forecast decision · 2026-09-15</span><span class="status" id="dataStatus">FAIL_CLOSED_PERSISTENCE · not validated</span></div>
+      <div class="status-strip"><span id="snapshotDate">—</span><span class="status" id="dataStatus">Loading release data…</span></div>
       <div class="metric-grid">
-        <article class="metric"><div class="metric-label">Latest observed</div><div class="metric-value" id="latestObserved">$4.168</div><div class="metric-note" id="latestObservedWeek">Source: 2026-09-14</div></article>
-        <article class="metric"><div class="metric-label">Next-week forecast</div><div class="metric-value" id="ensembleForecast">$4.168</div><div class="metric-note" id="forecastWeek">Target: 2026-09-21</div></article>
-        <article class="metric"><div class="metric-label">Validation RMSE</div><div class="metric-value" id="ensembleRmse">$0.137</div><div class="metric-note">Core ensemble · 52 OOS weeks</div></article>
-        <article class="metric"><div class="metric-label">Persistence RMSE</div><div class="metric-value" id="persistenceRmse">$0.115</div><div class="metric-note">Recomputed on same dates</div></article>
-        <article class="metric"><div class="metric-label">Live evidence</div><div class="metric-value" id="liveCount">0</div><div class="metric-note">Eligible prospective cases</div></article>
+        <article class="metric"><div class="metric-label">Latest observed</div><div class="metric-value" id="latestObserved">—</div><div class="metric-note" id="latestObservedWeek">—</div></article>
+        <article class="metric"><div class="metric-label">Next-week forecast</div><div class="metric-value" id="ensembleForecast">—</div><div class="metric-note" id="forecastWeek">—</div></article>
+        <article class="metric"><div class="metric-label">Validation RMSE</div><div class="metric-value" id="ensembleRmse">—</div><div class="metric-note">Core ensemble · blocked validation</div></article>
+        <article class="metric"><div class="metric-label">Persistence RMSE</div><div class="metric-value" id="persistenceRmse">—</div><div class="metric-note">Recomputed on same dates</div></article>
+        <article class="metric"><div class="metric-label">Live evidence</div><div class="metric-value" id="liveCount">—</div><div class="metric-note">Eligible prospective cases</div></article>
       </div>
       <article class="card fit-card" id="fitExplorer">
         <div class="fit-header">
@@ -407,18 +407,18 @@
       </article>
       <div class="grid-2">
         <article class="card">
-          <div class="card-kicker">Twenty-seven-year context</div>
+          <div class="card-kicker">Annual price history</div>
           <h2>Persistent levels. Sudden shocks.</h2>
           <div class="legend"><span>Annual mean price</span><span class="secondary">Latest committed level</span></div>
           <svg id="historyChart" class="chart" viewBox="0 0 760 350" role="img" aria-labelledby="historyTitle historyDesc">
-            <title id="historyTitle">Annual mean U.S. gasoline price</title><desc id="historyDesc">Interactive line chart of annual average U.S. gasoline prices from 2000 through partial 2026.</desc>
+            <title id="historyTitle">Annual mean U.S. gasoline price</title><desc id="historyDesc">Interactive line chart of annual average U.S. gasoline prices from the observed weeks on the forecast tape.</desc>
           </svg>
         </article>
         <article class="card">
           <div class="card-kicker">Audit headline</div>
-          <h2>Complexity has not yet beaten memory.</h2>
-          <p class="copy">The core ensemble’s trailing-52-week RMSE was <strong>$0.186</strong>. A persistence forecast on the identical dates achieved <strong>$0.112</strong>. The model is a research forecast, not evidence of production superiority.</p>
-          <div class="notice"><strong>Clock warning.</strong> The repository describes a Monday release, while EIA currently documents Tuesday publication of Monday-sampled retail prices. The report specifies the required time-contract correction.</div>
+          <h2>Core ensemble versus persistence.</h2>
+          <p class="copy" id="auditHeadline">Validation data unavailable.</p>
+          <div class="notice">Monday survey prices are normally released on Tuesday. The pipeline checks the EIA holiday schedule and source freshness before issuing a forecast.</div>
         </article>
       </div>
     </section>
@@ -440,12 +440,12 @@
           <div class="card-kicker">Explanatory scenario</div>
           <h2 id="scenarioHeadline">Balanced pressure.</h2>
           <div class="scenario-output">
-            <div><div class="metric-label">Illustrative level</div><div class="scenario-value" id="scenarioPrice">$4.168</div><div class="scenario-direction" id="scenarioDirection">No directional displacement</div></div>
+            <div><div class="metric-label">Illustrative level</div><div class="scenario-value" id="scenarioPrice">—</div><div class="scenario-direction" id="scenarioDirection">No directional displacement</div></div>
             <div><div class="metric-label">Pressure score</div><div class="scenario-value" id="pressureScore">0.00</div><div class="scenario-direction">Scaled browser index</div></div>
           </div>
           <div class="gauge" aria-label="Scenario pressure from downward to upward"><span class="gauge-marker" id="gaugeMarker"></span></div>
           <div class="notice" style="margin-top:20px"><strong>Scientific boundary.</strong> These coefficients are transparent teaching weights chosen for direction and scale. They are not learned parameters, uncertainty intervals, or investment guidance.</div>
-          <h3 style="margin-top:24px">Committed governed forecast remains <span id="lockedForecast">$4.168</span></h3>
+          <h3 style="margin-top:24px">Committed governed forecast remains <span id="lockedForecast">—</span></h3>
           <div class="model-list" id="modelForecasts"></div>
         </article>
       </div>
@@ -454,12 +454,12 @@
     <section class="panel" id="validation" role="tabpanel" aria-labelledby="tab-validation" hidden>
       <div class="grid-2">
         <article class="card">
-          <div class="card-kicker">Trailing 52-week holdout</div><h2>Benchmark first.</h2>
+          <div class="card-kicker">Blocked out-of-sample forecasts</div><h2>Benchmark first.</h2>
           <div class="model-list" id="rmseBars"></div>
         </article>
         <article class="card">
-          <div class="card-kicker">Interpretation</div><h2>The ensemble error was 1.19× persistence.</h2>
-          <p class="copy">Ridge had a narrowly lower point RMSE, but the deployed ensemble was worse than same-date persistence and cleared none of the four positive-fold checks. XGBoost was rejected, and the LSTM sleeve was not evaluated because its upstream gate failed.</p>
+          <div class="card-kicker">Interpretation</div><h2>Relative forecast error</h2>
+          <p class="copy" id="validationInterpretation">Validation data unavailable.</p>
           <div class="notice"><strong>Important artifact rule.</strong> Rows labeled <code>oos_val=1</code> contain expanding-origin blocked forecasts. Earlier rows remain post-refit diagnostics and are not validation evidence.</div>
         </article>
       </div>
@@ -476,19 +476,14 @@
           <svg class="donut" id="regimeDonut" viewBox="0 0 120 120" role="img" aria-labelledby="donutTitle donutDesc">
             <title id="donutTitle">Regime occupancy</title><desc id="donutDesc">Committed descriptive-state occupancy from the latest regime artifact.</desc>
             <circle cx="60" cy="60" r="44" stroke="rgba(255,255,255,.07)"/>
-            <circle class="regime-segment" cx="60" cy="60" r="44" stroke="#52d6e8" stroke-dasharray="117.6 276.5" stroke-dashoffset="0"/>
-            <circle class="regime-segment" cx="60" cy="60" r="44" stroke="#ef8f3a" stroke-dasharray="93.8 276.5" stroke-dashoffset="-117.6"/>
-            <circle class="regime-segment" cx="60" cy="60" r="44" stroke="#a98cff" stroke-dasharray="55.3 276.5" stroke-dashoffset="-211.4"/>
-            <circle class="regime-segment" cx="60" cy="60" r="44" stroke="#ffbd4a" stroke-dasharray="9.3 276.5" stroke-dashoffset="-266.7"/>
-            <circle class="regime-segment" cx="60" cy="60" r="44" stroke="#48d4ad" stroke-dasharray=".4 276.5" stroke-dashoffset="-276.1"/>
+
+
+
+
+
           </svg>
           <div><div class="regime-list" id="regimeList">
-            <div class="regime-item"><span class="dot"></span><span>NORMAL__STATE_0</span><strong>593 · 42.5%</strong></div>
-            <div class="regime-item"><span class="dot orange"></span><span>NORMAL__STATE_3</span><strong>473 · 33.9%</strong></div>
-            <div class="regime-item"><span class="dot violet"></span><span>NORMAL__STATE_1</span><strong>279 · 20.0%</strong></div>
-            <div class="regime-item"><span class="dot amber"></span><span>UNKNOWN</span><strong>47 · 3.4%</strong></div>
-            <div class="regime-item"><span class="dot" style="background:var(--teal)"></span><span>NORMAL__STATE_2</span><strong>2 · 0.1%</strong></div>
-          </div><p class="copy">The latest model-implied state is <strong id="latestRegime">NORMAL__STATE_0</strong>. These fitted descriptive states are not causal labels or calibrated probabilities of an externally verified supply event.</p></div>
+          </div><p class="copy">The latest model-implied state is <strong id="latestRegime">—</strong>. These fitted descriptive states are not causal labels or calibrated probabilities of an externally verified supply event.</p></div>
         </div>
       </article>
     </section>
@@ -499,16 +494,16 @@
         <article class="card"><div class="card-kicker">Part 06</div><h3>Infer regimes</h3><p class="copy">A four-state Gaussian HMM contributes lagged probabilities and a low-confidence market-state signal.</p></article>
         <article class="card"><div class="card-kicker">Part 01</div><h3>Build causal features</h3><p class="copy">Lags, rolling moments, momentum, seasonality, and EIA pressure enter the model. Current-vintage macro releases and full-history regime states stay diagnostic-only.</p></article>
         <article class="card"><div class="card-kicker">Part 02 / 2b / 2a</div><h3>Fit and gate</h3><p class="copy">Five core learners, optional XGBoost, and conditional LSTM evaluation under fail-closed promotion rules.</p></article>
-        <article class="card"><div class="card-kicker">Part 03</div><h3>Fuse accepted sleeves</h3><p class="copy">Only models that clear validation enter the canonical forecast. Current core weight: 1.00.</p></article>
+        <article class="card"><div class="card-kicker">Part 03</div><h3>Fuse accepted sleeves</h3><p class="copy">Validated model combinations can supply the published price. The fallback carries forward the observed price.</p></article>
         <article class="card"><div class="card-kicker">Part 09</div><h3>Backfill and audit</h3><p class="copy">Matured forecasts enter a live ledger with MAPE, direction, drift, and paired baseline tests.</p></article>
       </div>
-      <article class="card" style="margin-top:14px"><div class="card-kicker">Reproducible command</div><h3>Run the weekly research pipeline</h3><pre><code>python gas_run_weekly_prediction.py</code></pre><div class="notice">The report recommends a release-clock test before fitting: sampled Monday retail prices are generally published by EIA on Tuesday.</div></article>
+      <article class="card" style="margin-top:14px"><div class="card-kicker">Reproducible command</div><h3>Run the weekly research pipeline</h3><pre><code>python gas_run_weekly_prediction.py</code></pre><div class="notice">The weekly pipeline checks the release calendar and the exact Monday observation before fitting.</div></article>
     </section>
 
     <section class="panel" id="report" role="tabpanel" aria-labelledby="tab-report" hidden>
       <div class="report-hero">
         <div>
-          <div class="card-kicker">PhD-level repository audit</div><h2>Read the full statistical record.</h2>
+          <div class="card-kicker">Archived audit · August 2026</div><h2>Read the full statistical record.</h2>
           <p class="copy">The 25-page APA-style report contains the mathematical framework, data contract, model geometry, validation audit, HMM analysis, live-evidence boundary, six figures, eight tables, references, and reproducible appendix code.</p>
           <div class="finding"><strong>Finding 1.</strong> The ensemble did not beat same-window persistence.</div>
           <div class="finding"><strong>Finding 2.</strong> The EIA release clock and workflow narrative need reconciliation.</div>
@@ -523,29 +518,16 @@
   </main>
 
   <script>
-    const embedded = {
-      observed: 4.168,
-      forecast: 4.168,
-      candidate: 4.053,
-      target: "2026-09-21",
-      source: "2026-09-14",
-      decision: "2026-09-15",
-      regime: "NORMAL__STATE_0",
-      liveN: 0,
-      models: { hgb: 4.0730, rf: 3.9649, gbm: 4.0719, elasticnet: 3.9453, ridge: 4.1359, ensemble: 4.0530 },
-      validation: {
-        persistence: { mae: .0741, rmse: .1150, mape: 2.0623, r2: .9598 },
-        hgb: { mae: .1025, rmse: .1490, mape: 2.7867, r2: .9326 },
-        rf: { mae: .1446, rmse: .2037, mape: 3.9869, r2: .8739 },
-        gbm: { mae: .0887, rmse: .1453, mape: 2.4347, r2: .9359 },
-        elasticnet: { mae: .1324, rmse: .1899, mape: 3.6234, r2: .8904 },
-        ridge: { mae: .0716, rmse: .1128, mape: 1.9840, r2: .9614 },
-        ensemble: { mae: .0911, rmse: .1370, mape: 2.5096, r2: .9430 }
-      }
-    };
-    const yearly = [[2000,1.462],[2001,1.384],[2002,1.313],[2003,1.516],[2004,1.812],[2005,2.240],[2006,2.533],[2007,2.767],[2008,3.213],[2009,2.314],[2010,2.742],[2011,3.476],[2012,3.552],[2013,3.443],[2014,3.299],[2015,2.334],[2016,2.070],[2017,2.333],[2018,2.631],[2019,2.501],[2020,2.074],[2021,2.908],[2022,3.803],[2023,3.397],[2024,3.191],[2025,2.980],[2026,3.589]];
+    const modelNames = { persistence: "Persistence", hgb: "HGB", rf: "Random forest", gbm: "GBM", elasticnet: "Elastic net", ridge: "Ridge", ensemble: "Ensemble" };
+    const release = { observed: null, models: {}, validation: {} };
+    let yearly = [];
 
-    function money(value, digits = 3) { return "$" + Number(value).toFixed(digits); }
+    function numeric(value) {
+      if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    }
+    function money(value, digits = 3) { return Number.isFinite(value) ? "$" + value.toFixed(digits) : "—"; }
     function setTab(name) {
       document.querySelectorAll(".tab").forEach(button => {
         const active = button.dataset.tab === name;
@@ -564,48 +546,61 @@
 
     function renderHistory() {
       const svg = document.getElementById("historyChart");
-      svg.replaceChildren();
+      svg.querySelectorAll(":scope > :not(title):not(desc)").forEach(node => node.remove());
       const ns = "http://www.w3.org/2000/svg";
       const W = 760, H = 350, m = { l: 54, r: 22, t: 24, b: 44 };
-      const x = year => m.l + (year - 2000) / 26 * (W - m.l - m.r);
-      const y = value => H - m.b - (value - 1) / 3.2 * (H - m.t - m.b);
-      for (let v = 1; v <= 4; v++) {
+      if (!yearly.length) return;
+      const first = yearly[0][0], last = yearly[yearly.length - 1][0];
+      const x = year => m.l + (year - first) / Math.max(1, last - first) * (W - m.l - m.r);
+      const prices = yearly.map(([, price]) => price);
+      if (release.observed !== null) prices.push(release.observed);
+      const low = Math.floor(Math.min(...prices)), high = Math.max(low + 1, Math.ceil(Math.max(...prices)));
+      const y = value => H - m.b - (value - low) / (high - low) * (H - m.t - m.b);
+      for (let v = low; v <= high; v++) {
         const line = document.createElementNS(ns, "line");
         line.setAttribute("x1", m.l); line.setAttribute("x2", W - m.r); line.setAttribute("y1", y(v)); line.setAttribute("y2", y(v)); line.setAttribute("class", "grid"); svg.appendChild(line);
         const text = document.createElementNS(ns, "text"); text.setAttribute("x", m.l - 10); text.setAttribute("y", y(v) + 4); text.setAttribute("text-anchor", "end"); text.textContent = "$" + v; svg.appendChild(text);
       }
-      [2000, 2005, 2010, 2015, 2020, 2026].forEach(year => {
+      yearly.map(([year]) => year).filter(year => year === first || year === last || year % 5 === 0).forEach(year => {
         const text = document.createElementNS(ns, "text"); text.setAttribute("x", x(year)); text.setAttribute("y", H - 15); text.setAttribute("text-anchor", "middle"); text.textContent = year; svg.appendChild(text);
       });
       const axisX = document.createElementNS(ns, "line"); axisX.setAttribute("x1", m.l); axisX.setAttribute("x2", W - m.r); axisX.setAttribute("y1", H - m.b); axisX.setAttribute("y2", H - m.b); axisX.setAttribute("class", "axis"); svg.appendChild(axisX);
       const path = document.createElementNS(ns, "path");
       path.setAttribute("d", yearly.map((d, i) => (i ? "L" : "M") + x(d[0]).toFixed(1) + "," + y(d[1]).toFixed(1)).join(" "));
       path.setAttribute("class", "series"); svg.appendChild(path);
-      yearly.forEach(d => { const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", x(d[0])); c.setAttribute("cy", y(d[1])); c.setAttribute("r", d[0] === 2026 ? 6 : 3); c.setAttribute("class", "point"); const t = document.createElementNS(ns, "title"); t.textContent = d[0] + ": " + money(d[1]); c.appendChild(t); svg.appendChild(c); });
-      const latest = document.createElementNS(ns, "line"); latest.setAttribute("x1", m.l); latest.setAttribute("x2", W - m.r); latest.setAttribute("y1", y(embedded.observed)); latest.setAttribute("y2", y(embedded.observed)); latest.setAttribute("class", "series-secondary"); svg.appendChild(latest);
-      const label = document.createElementNS(ns, "text"); label.setAttribute("x", W - m.r); label.setAttribute("y", y(embedded.observed) - 8); label.setAttribute("text-anchor", "end"); label.textContent = "Latest weekly: " + money(embedded.observed); svg.appendChild(label);
+      yearly.forEach(d => { const c = document.createElementNS(ns, "circle"); c.setAttribute("cx", x(d[0])); c.setAttribute("cy", y(d[1])); c.setAttribute("r", d[0] === last ? 6 : 3); c.setAttribute("class", "point"); const t = document.createElementNS(ns, "title"); t.textContent = d[0] + ": " + money(d[1]); c.appendChild(t); svg.appendChild(c); });
+      if (release.observed === null) return;
+      const latest = document.createElementNS(ns, "line"); latest.setAttribute("x1", m.l); latest.setAttribute("x2", W - m.r); latest.setAttribute("y1", y(release.observed)); latest.setAttribute("y2", y(release.observed)); latest.setAttribute("class", "series-secondary"); svg.appendChild(latest);
+      const label = document.createElementNS(ns, "text"); label.setAttribute("x", W - m.r); label.setAttribute("y", y(release.observed) - 8); label.setAttribute("text-anchor", "end"); label.textContent = "Latest weekly: " + money(release.observed); svg.appendChild(label);
     }
 
     function renderModelForecasts() {
-      const names = { hgb: "HGB", rf: "Random forest", gbm: "GBM", elasticnet: "Elastic net", ridge: "Ridge", ensemble: "Ensemble" };
-      const values = Object.values(embedded.models); const min = Math.min(...values) - .02; const max = Math.max(...values) + .02;
-      document.getElementById("modelForecasts").innerHTML = Object.entries(embedded.models).map(([key, value]) => {
+      const entries = Object.entries(release.models).filter(([, value]) => Number.isFinite(value));
+      const values = entries.map(([, value]) => value);
+      const min = Math.min(...values) - .02, max = Math.max(...values) + .02;
+      document.getElementById("modelForecasts").innerHTML = entries.map(([key, value]) => {
         const width = 10 + 90 * (value - min) / (max - min);
-        return `<div class="model-row"><span>${names[key]}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:${width.toFixed(1)}%"></span></span><span class="model-number">${money(value)}</span></div>`;
+        return `<div class="model-row"><span>${modelNames[key]}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:${width.toFixed(1)}%"></span></span><span class="model-number">${money(value)}</span></div>`;
       }).join("");
     }
 
     function renderValidation() {
-      const order = ["persistence","hgb","rf","gbm","elasticnet","ridge","ensemble"];
-      const names = { persistence:"Persistence", hgb:"HGB", rf:"Random forest", gbm:"GBM", elasticnet:"Elastic net", ridge:"Ridge", ensemble:"Ensemble" };
-      const max = Math.max(...order.map(k => embedded.validation[k].rmse));
+      const order = Object.keys(modelNames);
+      const metrics = key => release.validation[key] || {};
+      const baseline = metrics("persistence").rmse;
+      const max = Math.max(0, ...order.map(key => metrics(key).rmse || 0));
       document.getElementById("rmseBars").innerHTML = order.map(key => {
-        const width = 100 * embedded.validation[key].rmse / max;
-        return `<div class="model-row"><span>${names[key]}</span><span class="bar-track"><span class="bar-fill ${key === "persistence" ? "" : "bad"}" style="display:block;width:${width.toFixed(1)}%"></span></span><span class="model-number">${money(embedded.validation[key].rmse)}</span></div>`;
+        const value = metrics(key).rmse;
+        const width = max && Number.isFinite(value) ? 100 * value / max : 0;
+        return `<div class="model-row"><span>${modelNames[key]}</span><span class="bar-track"><span class="bar-fill ${key === "persistence" ? "" : "bad"}" style="display:block;width:${width.toFixed(1)}%"></span></span><span class="model-number">${money(value)}</span></div>`;
       }).join("");
       document.getElementById("validationTable").innerHTML = order.map(key => {
-        const d = embedded.validation[key]; const pass = key === "persistence" ? "Benchmark" : (d.rmse < embedded.validation.persistence.rmse ? "Beats baseline" : "Does not beat baseline");
-        return `<tr><td>${names[key]}</td><td class="num">${money(d.mae)}</td><td class="num">${money(d.rmse)}</td><td class="num">${d.mape == null ? "—" : d.mape.toFixed(2) + "%"}</td><td class="num">${d.r2 == null ? "—" : d.r2.toFixed(3)}</td><td>${pass}</td></tr>`;
+        const d = metrics(key);
+        let comparison = "—";
+        if (key === "persistence") comparison = "Benchmark";
+        else if (Number.isFinite(d.rmse) && Number.isFinite(baseline))
+          comparison = d.rmse < baseline ? "Lower RMSE" : d.rmse > baseline ? "Higher RMSE" : "Equal RMSE";
+        return `<tr><td>${modelNames[key]}</td><td class="num">${money(d.mae)}</td><td class="num">${money(d.rmse)}</td><td class="num">${d.mape == null ? "—" : d.mape.toFixed(2) + "%"}</td><td class="num">${d.r2 == null ? "—" : d.r2.toFixed(3)}</td><td>${comparison}</td></tr>`;
       }).join("");
     }
 
@@ -665,10 +660,11 @@
       return lines.map(line => {
         const cells = line.split(",");
         const row = Object.fromEntries(header.map((name, index) => [name, cells[index]]));
-        const parsed = { week_date: row.week_date, date: new Date(row.week_date + "T00:00:00Z") };
+        const date = new Date(row.week_date + "T00:00:00Z");
+        date.setUTCDate(date.getUTCDate() + 7);
+        const parsed = { week_date: row.week_date, date, target_date: Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null };
         ["actual", "pred_hgb", "pred_rf", "pred_gbm", "pred_elasticnet", "pred_ridge", "pred_ensemble", "pred_persistence", "oos_val"].forEach(key => {
-          const value = Number(row[key]);
-          parsed[key] = row[key] !== "" && Number.isFinite(value) ? value : null;
+          parsed[key] = numeric(row[key]);
         });
         return parsed;
       }).filter(row => Number.isFinite(row.date.getTime()));
@@ -703,6 +699,14 @@
       return denominator > 0 ? covariance / denominator : null;
     }
 
+    function clearFitChart(message) {
+      document.getElementById("fitChart").replaceChildren();
+      document.getElementById("fitTooltip").hidden = true;
+      document.getElementById("fitN").textContent = "0";
+      for (const id of ["fitMae", "fitRmse", "fitCorrelation"]) document.getElementById(id).textContent = "—";
+      document.getElementById("fitDataStatus").textContent = message;
+    }
+
     function renderFitChart() {
       if (!fitRows.length) return;
       const model = document.getElementById("fitModel").value;
@@ -710,8 +714,7 @@
         ? fitRows.filter(row => row.oos_val === 1)
         : fitRows;
       if (!baseRows.length) {
-        document.getElementById("fitN").textContent = "Unavailable";
-        document.getElementById("fitDataStatus").innerHTML = "<strong>No out-of-sample rows were staged.</strong> Validation evidence cannot be displayed.";
+        clearFitChart("No out-of-sample rows were staged.");
         return;
       }
       const limit = fitRange === "all" ? baseRows.length : Number(fitRange);
@@ -725,17 +728,17 @@
       const tooltip = document.getElementById("fitTooltip");
       const ns = "http://www.w3.org/2000/svg";
       const W = 1120, H = 430, m = { l: 58, r: 24, t: 28, b: 48 };
-      const persistence = rows.map((row, index) => {
-        if (Number.isFinite(row.pred_persistence)) return row.pred_persistence;
-        const source = baseRows[startIndex + index - 1];
-        return source && Number.isFinite(source.actual) ? source.actual : null;
-      });
       const values = [];
-      rows.forEach((row, index) => {
+      rows.forEach(row => {
         if (Number.isFinite(row.actual)) values.push(row.actual);
         if (Number.isFinite(row[model])) values.push(row[model]);
-        if (document.getElementById("showPersistence").checked && Number.isFinite(persistence[index])) values.push(persistence[index]);
+        if (document.getElementById("showPersistence").checked && Number.isFinite(row.pred_persistence)) values.push(row.pred_persistence);
       });
+      if (!values.length) {
+        clearFitChart("No price observations or forecasts are available for this selection.");
+        document.getElementById("fitN").textContent = rows.length.toLocaleString();
+        return;
+      }
       let yMin = Math.min(...values), yMax = Math.max(...values);
       const padding = Math.max(.08, (yMax - yMin) * .08);
       yMin = Math.max(0, yMin - padding); yMax += padding;
@@ -746,7 +749,7 @@
       const title = document.createElementNS(ns, "title");
       title.id = "fitTitle"; title.textContent = "Weekly actual gasoline prices and " + fitModels[model] + " values, " + scopeLabel; svg.appendChild(title);
       const desc = document.createElementNS(ns, "desc");
-      desc.id = "fitDesc"; desc.textContent = rows.length + " " + scopeLabel + " rows from " + rows[0].week_date + " through " + rows[rows.length - 1].week_date + "."; svg.appendChild(desc);
+      desc.id = "fitDesc"; desc.textContent = rows.length + " " + scopeLabel + " target weeks from " + rows[0].target_date + " through " + rows[rows.length - 1].target_date + "."; svg.appendChild(desc);
       svg.setAttribute("aria-labelledby", "fitTitle fitDesc");
 
       const ticks = 5;
@@ -774,7 +777,7 @@
       predictionPath.setAttribute("d", chartPath(rows, row => row[model], x, y)); predictionPath.setAttribute("class", "prediction-line"); svg.appendChild(predictionPath);
       if (document.getElementById("showPersistence").checked) {
         const persistencePath = document.createElementNS(ns, "path");
-        persistencePath.setAttribute("d", chartPath(rows, (_, index) => persistence[index], x, y)); persistencePath.setAttribute("class", "persistence-line"); svg.appendChild(persistencePath);
+        persistencePath.setAttribute("d", chartPath(rows, row => row.pred_persistence, x, y)); persistencePath.setAttribute("class", "persistence-line"); svg.appendChild(persistencePath);
       }
 
       const crosshair = document.createElementNS(ns, "line");
@@ -796,7 +799,7 @@
         if (Number.isFinite(predicted)) { predictionDot.setAttribute("cx", px); predictionDot.setAttribute("cy", y(predicted)); predictionDot.hidden = false; } else predictionDot.hidden = true;
         const residual = Number.isFinite(actual) && Number.isFinite(predicted) ? predicted - actual : null;
         const signedResidual = Number.isFinite(residual) ? (residual >= 0 ? "+$" : "−$") + Math.abs(residual).toFixed(3) : "—";
-        tooltip.innerHTML = `<strong>${row.date.toLocaleDateString("en-US", { year:"numeric", month:"short", day:"numeric", timeZone:"UTC" })}</strong><br>Actual: ${Number.isFinite(actual) ? money(actual) : "Pending"}<br>${fitModels[model]}: ${Number.isFinite(predicted) ? money(predicted) : "—"}<br>Prediction − actual: ${signedResidual}`;
+        tooltip.innerHTML = `<strong>Target ${row.date.toLocaleDateString("en-US", { year:"numeric", month:"short", day:"numeric", timeZone:"UTC" })}</strong><br>Actual: ${Number.isFinite(actual) ? money(actual) : "Pending"}<br>${fitModels[model]}: ${Number.isFinite(predicted) ? money(predicted) : "—"}<br>Prediction − actual: ${signedResidual}`;
         const localX = (px / W) * wrap.clientWidth;
         const localY = Number.isFinite(actual) ? (y(actual) / H) * wrap.clientHeight : wrap.clientHeight / 2;
         tooltip.style.left = Math.min(wrap.clientWidth - 225, Math.max(4, localX)) + "px";
@@ -808,15 +811,15 @@
 
       const pairs = rows.filter(row => Number.isFinite(row.actual) && Number.isFinite(row[model])).map(row => [row.actual, row[model]]);
       const errors = pairs.map(pair => pair[1] - pair[0]);
-      const mae = errors.reduce((sum, error) => sum + Math.abs(error), 0) / Math.max(1, errors.length);
-      const rmse = Math.sqrt(errors.reduce((sum, error) => sum + error ** 2, 0) / Math.max(1, errors.length));
+      const mae = errors.length ? errors.reduce((sum, error) => sum + Math.abs(error), 0) / errors.length : null;
+      const rmse = errors.length ? Math.sqrt(errors.reduce((sum, error) => sum + error ** 2, 0) / errors.length) : null;
       const corr = correlation(pairs);
       document.getElementById("fitN").textContent = rows.length.toLocaleString();
       document.getElementById("fitMae").textContent = money(mae);
       document.getElementById("fitRmse").textContent = money(rmse);
       document.getElementById("fitCorrelation").textContent = corr == null ? "—" : corr.toFixed(3);
       document.getElementById("predictionLegend").textContent = fitModels[model];
-      document.getElementById("fitDataStatus").innerHTML = `<strong>${scopeLabel}</strong> · ${rows[0].week_date} → ${rows[rows.length - 1].week_date} · ${pairs.length.toLocaleString()} paired values`;
+      document.getElementById("fitDataStatus").innerHTML = `<strong>${scopeLabel}</strong> · Targets ${rows[0].target_date} → ${rows[rows.length - 1].target_date} · ${pairs.length.toLocaleString()} paired values`;
     }
 
     async function loadForecastHistory() {
@@ -826,7 +829,25 @@
           const response = await fetch(path, { cache: "no-store" });
           if (!response.ok) continue;
           fitRows = parseForecastCsv(await response.text());
-          if (fitRows.length) { renderFitChart(); return; }
+          if (fitRows.length) {
+            const observations = new Map();
+            for (const row of fitRows) {
+              if (Number.isFinite(row.actual)) observations.set(row.target_date, row.actual);
+              if (Number.isFinite(row.pred_persistence)) observations.set(row.week_date, row.pred_persistence);
+            }
+            const years = new Map();
+            for (const [date, price] of observations) {
+              const year = Number(date.slice(0, 4));
+              const group = years.get(year) || { sum: 0, count: 0 };
+              group.sum += price;
+              group.count += 1;
+              years.set(year, group);
+            }
+            yearly = Array.from(years, ([year, g]) => [year, g.sum / g.count]).sort((a, b) => a[0] - b[0]);
+            renderHistory();
+            renderFitChart();
+            return;
+          }
         } catch (_) {}
       }
       document.getElementById("fitN").textContent = "Unavailable";
@@ -860,7 +881,7 @@
       document.getElementById("refineryOut").textContent = v.refinery.toFixed(1) + " z";
       let pressure = .06 * v.wti + .10 * v.rbob - .22 * v.stocks + .18 * v.demand + .14 * v.refinery + (shock ? 1.25 : 0);
       pressure = Math.max(-3, Math.min(3, pressure));
-      const level = embedded.observed + .085 * pressure;
+      const level = release.observed === null ? null : release.observed + .085 * pressure;
       document.getElementById("scenarioPrice").textContent = money(level);
       document.getElementById("pressureScore").textContent = pressure.toFixed(2);
       document.getElementById("gaugeMarker").style.left = (50 + pressure / 3 * 48).toFixed(1) + "%";
@@ -880,76 +901,60 @@
         tryJson(["data/gas_regime_meta.json","gas_regime_meta.json"]),
         tryJson(["data/live_attribution_report.json","live_attribution_report.json"])
       ]);
-      if (p2 && p2.latest_predictions) {
-        Object.assign(embedded.models, {
-          hgb: Number(p2.latest_predictions.pred_hgb), rf: Number(p2.latest_predictions.pred_rf), gbm: Number(p2.latest_predictions.pred_gbm),
-          elasticnet: Number(p2.latest_predictions.pred_elasticnet), ridge: Number(p2.latest_predictions.pred_ridge), ensemble: Number(p2.latest_predictions.pred_ensemble)
-        });
-        const candidate = Number(p2.latest_predictions.pred_ensemble);
-        if (Number.isFinite(candidate)) {
-          embedded.candidate = candidate;
-          document.getElementById("heroCandidate").textContent = money(candidate);
-        }
-        if (p2.val_metrics && p2.val_metrics.ensemble_rmse) document.getElementById("ensembleRmse").textContent = money(p2.val_metrics.ensemble_rmse);
-        if (p2.operator_validation && Number.isFinite(Number(p2.operator_validation.persistence_rmse))) {
-          embedded.validation.persistence.rmse = Number(p2.operator_validation.persistence_rmse);
-          document.getElementById("persistenceRmse").textContent = money(embedded.validation.persistence.rmse);
-        }
-        if (p2.val_metrics) {
-          ["hgb", "rf", "gbm", "elasticnet", "ridge", "ensemble"].forEach(name => {
-            ["mae", "rmse", "mape", "r2"].forEach(metric => {
-              const value = Number(p2.val_metrics[`${name}_${metric}`]);
-              if (Number.isFinite(value)) embedded.validation[name][metric] = value;
-            });
-          });
-        }
-        renderModelForecasts();
-        renderValidation();
+      const show = (id, value) => { document.getElementById(id).textContent = value; };
+      const validation = p2?.val_metrics || {};
+      for (const name of Object.keys(modelNames)) {
+        if (name !== "persistence") release.models[name] = numeric(p2?.latest_predictions?.["pred_" + name]);
+        release.validation[name] = Object.fromEntries(
+          ["mae", "rmse", "mape", "r2"].map(metric => [metric, numeric(validation[name + "_" + metric])])
+        );
       }
-      if (p3 && p3.latest_prediction) {
-        const governed = Number(p3.latest_prediction.pred_fusion);
-        if (Number.isFinite(governed)) {
-          embedded.forecast = governed;
-          document.getElementById("ensembleForecast").textContent = money(governed);
-          document.getElementById("lockedForecast").textContent = money(governed);
-          document.getElementById("heroForecast").textContent = money(governed);
-        }
-        const observed = Number(p3.latest_prediction.pred_persistence);
-        if (Number.isFinite(observed)) {
-          embedded.observed = observed;
-          document.getElementById("latestObserved").textContent = money(observed);
-          document.getElementById("heroObserved").textContent = money(observed);
-        }
-        const candidate = Number(p3.latest_prediction.pred_candidate);
-        if (Number.isFinite(candidate)) {
-          embedded.candidate = candidate;
-          document.getElementById("heroCandidate").textContent = money(candidate);
-        }
-        if (p3.latest_prediction.anchor_week) {
-          embedded.source = p3.latest_prediction.anchor_week;
-          document.getElementById("heroSource").textContent = "Week " + embedded.source;
-          document.getElementById("latestObservedWeek").textContent = "Source: " + embedded.source;
-        }
-        if (p3.latest_prediction.target_date) {
-          embedded.target = p3.latest_prediction.target_date;
-          document.getElementById("forecastWeek").textContent = "Target: " + embedded.target;
-          document.getElementById("heroTarget").textContent = "Target " + embedded.target;
-        }
-        if (p3.latest_prediction.decision_date) {
-          embedded.decision = p3.latest_prediction.decision_date;
-          document.getElementById("snapshotDate").textContent = "Committed forecast decision · " + p3.latest_prediction.decision_date;
-          document.getElementById("heroDecision").textContent = "Decision " + embedded.decision;
-        }
-        const validated = Boolean(p3.operator_validated);
-        document.getElementById("heroGate").textContent = validated ? "CANDIDATE VALIDATED" : "CANDIDATE NOT VALIDATED";
-        document.getElementById("heroPublicationMode").textContent = p3.publication_mode || "UNKNOWN_MODE";
+      const gate = p2?.operator_validation || {};
+      const core = numeric(gate.ensemble_rmse) ?? release.validation.ensemble.rmse;
+      const baseline = numeric(gate.persistence_rmse) ?? release.validation.persistence.rmse;
+      release.validation.ensemble.rmse = core;
+      release.validation.persistence.rmse = baseline;
+      show("ensembleRmse", money(core));
+      show("persistenceRmse", money(baseline));
+      if (core !== null && baseline !== null) {
+        show("auditHeadline", "The core ensemble’s blocked validation RMSE was " + money(core) + "/gal. Persistence on the same targets had RMSE " + money(baseline) + "/gal.");
+        const parts = [];
+        if (baseline > 0) parts.push("Core RMSE was " + (core / baseline).toFixed(2) + "× persistence.");
+        if (numeric(gate.positive_folds) !== null && numeric(gate.required_positive_folds) !== null)
+          parts.push("The core beat persistence in " + gate.positive_folds + " validation folds. The gate requires " + gate.required_positive_folds + ".");
+        show("validationInterpretation", parts.join(" "));
       }
-      if (p6 && p6.latest_regime) { embedded.regime = p6.latest_regime; document.getElementById("latestRegime").textContent = p6.latest_regime; }
-      if (p6 && p6.regime_distribution) renderRegimeDistribution(p6.regime_distribution);
-      if (p9 && Number.isFinite(Number(p9.n_realized))) { embedded.liveN = Number(p9.n_realized); document.getElementById("liveCount").textContent = String(embedded.liveN); }
-      document.getElementById("dataStatus").textContent = p3
-        ? `${p3.publication_mode || "UNKNOWN_MODE"} · ${p3.operator_validated ? "validated" : "not validated"}`
-        : (p2 || p6 || p9 ? "Partial artifact telemetry" : "Embedded audited baseline");
+      renderModelForecasts();
+      renderValidation();
+      const latest = p3?.latest_prediction;
+      if (latest) {
+        release.observed = numeric(latest.pred_persistence);
+        show("heroObserved", money(release.observed));
+        show("latestObserved", money(release.observed));
+        show("heroCandidate", money(numeric(latest.pred_candidate)));
+        const forecast = money(numeric(latest.pred_fusion));
+        for (const id of ["heroForecast", "ensembleForecast", "lockedForecast"]) show(id, forecast);
+        if (latest.anchor_week) {
+          show("heroSource", "Week " + latest.anchor_week);
+          show("latestObservedWeek", "Source " + latest.anchor_week);
+        }
+        if (latest.target_date) {
+          show("forecastWeek", "Target " + latest.target_date);
+          show("heroTarget", "Target " + latest.target_date);
+        }
+        if (latest.decision_date) {
+          show("snapshotDate", "Committed forecast decision · " + latest.decision_date);
+          show("heroDecision", "Decision " + latest.decision_date);
+        }
+        const gateStatus = { true: "CANDIDATE VALIDATED", false: "CANDIDATE NOT VALIDATED" };
+        show("heroGate", gateStatus[p3.operator_validated] || "Gate unavailable");
+        show("heroPublicationMode", p3.publication_mode || "Mode unavailable");
+      }
+      if (p6?.latest_regime) show("latestRegime", p6.latest_regime);
+      if (p6?.regime_distribution) renderRegimeDistribution(p6.regime_distribution);
+      if (numeric(p9?.n_realized) !== null) show("liveCount", String(p9.n_realized));
+      show("dataStatus", latest ? (p3.publication_mode || "Publication mode unavailable") :
+        (p2 || p6 || p9 ? "Partial release data" : "Release data unavailable"));
       renderHistory();
       updateScenario();
     }

@@ -19,37 +19,9 @@ Pipeline position: FIRST — all other parts depend on this.
 """
 from __future__ import annotations
 
-import sys as _sys
-import os as _os
+from gas_colab import IN_COLAB as _IN_COLAB, initialize
 
-_IN_COLAB = "google.colab" in _sys.modules
-_DRIVE_ROOT = _os.environ.get(
-    "GASPRICE_ROOT",
-    "/content/drive/MyDrive/GasPriceForecast" if _IN_COLAB
-    else _os.path.join(_os.path.expanduser("~"), "GasPriceForecast"),
-)
-
-
-def _colab_init(extra_packages=None):
-    if _IN_COLAB:
-        if not _os.path.exists("/content/drive/MyDrive"):
-            from google.colab import drive
-            drive.mount("/content/drive")
-        _os.makedirs(_DRIVE_ROOT, exist_ok=True)
-        _os.environ.setdefault("GASPRICE_ROOT", _DRIVE_ROOT)
-    if extra_packages:
-        import importlib, subprocess
-        for pkg in extra_packages:
-            mod = pkg.split("[")[0].replace("-", "_").split("==")[0]
-            try:
-                importlib.import_module(mod)
-            except ImportError:
-                print(f"[setup] pip install {pkg}")
-                subprocess.run([_sys.executable, "-m", "pip", "install", pkg, "-q"],
-                               capture_output=True)
-
-
-_colab_init(extra_packages=["yfinance", "fredapi", "duckdb", "pyarrow"])
+initialize(["yfinance", "fredapi", "duckdb", "pyarrow"])
 
 import hashlib, os, warnings
 from dataclasses import dataclass
@@ -81,7 +53,7 @@ except Exception:
 
 from gas_source_contract import FRED_TARGET_SERIES, OBSERVATION_CONTRACT, observed_monday_prices
 
-SCRIPT_VERSION = "GAS_PART0_V3_EXACT_OBSERVATIONS"
+SCRIPT_VERSION = "GAS_PART0_V4_NAMED_WEEKLY_COLUMNS"
 
 
 @dataclass(frozen=True)
@@ -205,26 +177,44 @@ class GasPriceDuckDB:
     def __init__(self, db_path: Path):
         self.db_path = db_path
 
+    @staticmethod
+    def _identifier(name: str) -> str:
+        return '"' + name.replace('"', '""') + '"'
+
     def upsert(self, df: pd.DataFrame, table: str = "gas_weekly_features") -> None:
         if not HAVE_DUCKDB:
             return
-        try:
-            con = duckdb.connect(str(self.db_path))
-            con.execute(f"CREATE TABLE IF NOT EXISTS {table} AS SELECT * FROM df LIMIT 0")
-            con.execute(f"DELETE FROM {table} WHERE week_date IN (SELECT week_date FROM df)")
-            con.execute(f"INSERT INTO {table} SELECT * FROM df")
-            con.close()
-        except Exception as e:
-            print(f"[Part0] DuckDB upsert failed: {e}")
+        if not df.columns.is_unique or df["week_date"].isna().any() or df["week_date"].duplicated().any():
+            raise ValueError("Weekly data require distinct columns and unique, nonmissing week dates")
+        table_name = self._identifier(table)
+        with duckdb.connect(str(self.db_path)) as con:
+            con.register("incoming_weeks", df)
+            con.execute("BEGIN TRANSACTION")
+            try:
+                con.execute(f"CREATE TABLE IF NOT EXISTS {table_name} AS SELECT * FROM incoming_weeks LIMIT 0")
+                columns = {col[0] for col in con.execute(f"DESCRIBE {table_name}").fetchall()}
+                # Earlier producers named the national FRED GASMIDCOVW series gas_midwest.
+                correct = "gas_us_midgrade_conventional"
+                if correct in df and correct not in columns and "gas_midwest" in columns:
+                    con.execute(f'ALTER TABLE {table_name} RENAME COLUMN gas_midwest TO {correct}')
+                    columns.remove("gas_midwest")
+                    columns.add(correct)
+                for column, sql_type, *_ in con.execute("DESCRIBE incoming_weeks").fetchall():
+                    if column not in columns:
+                        con.execute(f"ALTER TABLE {table_name} ADD COLUMN {self._identifier(column)} {sql_type}")
+                con.execute(f"DELETE FROM {table_name} WHERE week_date IN (SELECT week_date FROM incoming_weeks)")
+                con.execute(f"INSERT INTO {table_name} BY NAME SELECT * FROM incoming_weeks")
+                con.execute("COMMIT")
+            except Exception:
+                con.execute("ROLLBACK")
+                raise
 
     def read(self, table: str = "gas_weekly_features") -> pd.DataFrame:
         if not HAVE_DUCKDB:
             return pd.DataFrame()
         try:
-            con = duckdb.connect(str(self.db_path), read_only=True)
-            df = con.execute(f"SELECT * FROM {table} ORDER BY week_date").df()
-            con.close()
-            return df
+            with duckdb.connect(str(self.db_path), read_only=True) as con:
+                return con.execute(f"SELECT * FROM {self._identifier(table)} ORDER BY week_date").df()
         except Exception as e:
             print(f"[Part0] DuckDB read failed: {e}")
             return pd.DataFrame()

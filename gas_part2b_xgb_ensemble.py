@@ -25,36 +25,9 @@ Pipeline position: SEVENTH (optional) — after Part2, before Part2a.
 """
 from __future__ import annotations
 
-import sys as _sys
-import os as _os
+from gas_colab import IN_COLAB as _IN_COLAB, initialize
 
-_IN_COLAB = "google.colab" in _sys.modules
-_DRIVE_ROOT = _os.environ.get(
-    "GASPRICE_ROOT",
-    "/content/drive/MyDrive/GasPriceForecast" if _IN_COLAB
-    else _os.path.join(_os.path.expanduser("~"), "GasPriceForecast"),
-)
-
-
-def _colab_init(extra_packages=None):
-    if _IN_COLAB:
-        if not _os.path.exists("/content/drive/MyDrive"):
-            from google.colab import drive
-            drive.mount("/content/drive")
-        _os.makedirs(_DRIVE_ROOT, exist_ok=True)
-        _os.environ.setdefault("GASPRICE_ROOT", _DRIVE_ROOT)
-    if extra_packages:
-        import importlib, subprocess
-        for pkg in extra_packages:
-            mod = pkg.split("[")[0].replace("-", "_").split("==")[0]
-            try:
-                importlib.import_module(mod)
-            except ImportError:
-                subprocess.run([_sys.executable, "-m", "pip", "install", pkg, "-q"],
-                               capture_output=True)
-
-
-_colab_init(extra_packages=["xgboost", "scikit-learn", "pyarrow"])
+initialize(["xgboost", "scikit-learn", "pyarrow"])
 
 import json, os, pickle, warnings
 from dataclasses import dataclass
@@ -68,7 +41,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
 from gas_time_contract import pipeline_identity, sha256_file, strict_json_dump
-from gas_validation import NESTED_PROTOCOL, aligned_oof, candidate_gate
+from gas_validation import NESTED_PROTOCOL, aligned_oof, candidate_gate, eligible_fusion_columns
 from gas_part2_forecaster import validate_feature_lineage
 
 warnings.filterwarnings("ignore")
@@ -308,6 +281,16 @@ def main() -> int:
     )
     core_oof = pd.read_csv(part2_dir / "gas_oof_predictions.csv")
     comparable = aligned_oof(core_oof, oof)
+    if comparable:
+        baseline_rmse = candidate_gate(core_oof, "pred_ensemble").get("ensemble_rmse")
+    replay_lstm = False
+    if comparable:
+        evidence = oof.assign(pred_part2=core_oof["pred_ensemble"].to_numpy(),
+                              pred_part2b=oof["pred_xgb_ensemble"])
+        replay_lstm = any(
+            "pred_part2b" in eligible_fusion_columns(evidence.loc[evidence["fold"] < fold])
+            for fold in evidence["fold"].unique()
+        )
     validation = candidate_gate(oof, "pred_xgb_ensemble")
     core_validated = core_validated and comparable
     xgb_rmse = xgb_metrics["val_rmse"]
@@ -365,6 +348,7 @@ def main() -> int:
         "script_version": SCRIPT_VERSION,
         "run_utc": datetime.now(timezone.utc).isoformat(),
         "xgb_sleeve_recommended": bool(recommended),
+        "lstm_needed_for_prior_folds": replay_lstm,
         "xgb_val_rmse": xgb_rmse,
         "baseline_val_rmse": baseline_rmse,
         "xgb_metrics": {k: round(v, 4) if isinstance(v, float) else v

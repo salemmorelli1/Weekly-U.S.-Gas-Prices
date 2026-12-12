@@ -19,6 +19,8 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+from gas_release_schedule import expected_release_at
+
 EASTERN = ZoneInfo("America/New_York")
 PROTOCOL_SCHEMA = "V2_RELEASE_LEDGER"
 
@@ -147,12 +149,14 @@ def validate_prospective_forecast(
         )
     if decision <= anchor:
         raise ValueError("decision_date must follow the Monday source observation")
+    if decision.date() < expected_release_at(anchor.date()).date():
+        raise ValueError("decision_date precedes the scheduled EIA source release")
     return decision, anchor, target
 
 
 def protocol_eligible_record(row: Mapping[str, Any]) -> bool:
     try:
-        validate_prospective_forecast(
+        decision, anchor, _ = validate_prospective_forecast(
             decision_date=row.get("decision_date"),
             anchor_week=row.get("anchor_week", row.get("week_date")),
             target_date=row.get("target_date"),
@@ -163,7 +167,8 @@ def protocol_eligible_record(row: Mapping[str, Any]) -> bool:
         issued = pd.Timestamp(row.get("run_utc"))
         if pd.isna(issued) or issued.tzinfo is None:
             return False
-        decision = normalize_date(row.get("decision_date"))
+        if issued < expected_release_at(anchor.date()):
+            return False
         if issued.tz_convert(EASTERN).date() != decision.date():
             return False
         if any(str(row.get(key, "")).strip().lower() in {"", "nan", "none", "<na>"}

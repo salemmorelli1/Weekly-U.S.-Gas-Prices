@@ -28,7 +28,12 @@ def aligned_oof(core: pd.DataFrame, sleeve: pd.DataFrame) -> bool:
         return False
     for frame in (core, sleeve):
         dates = pd.to_datetime(frame["week_date"], errors="coerce")
-        if dates.isna().any() or dates.duplicated().any() or not dates.is_monotonic_increasing:
+        folds = pd.to_numeric(frame["fold"], errors="coerce")
+        if (folds.isna().any() or not folds.is_monotonic_increasing
+                or not np.array_equal(folds.unique(), np.arange(1, 5))):
+            return False
+        if (dates.isna().any() or dates.duplicated().any() or not dates.is_monotonic_increasing
+                or dates.dt.dayofweek.ne(0).any()):
             return False
     if not pd.to_datetime(core["week_date"]).reset_index(drop=True).equals(
         pd.to_datetime(sleeve["week_date"]).reset_index(drop=True)
@@ -66,17 +71,32 @@ def candidate_gate(oof: pd.DataFrame, column: str) -> dict:
     }
 
 
-def prequential_fusion(oof: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
-    """Choose each block's weights exclusively from earlier scored blocks."""
+def eligible_fusion_columns(evidence: pd.DataFrame) -> list[str]:
+    """Apply the core, XGBoost, then LSTM gates using only the supplied outcomes."""
+    selected = ["pred_part2"]
+    previous_rmse = np.inf
+    for name in ("pred_part2", "pred_part2b", "pred_part2a"):
+        gate = candidate_gate(evidence, name)
+        if not gate["operator_validated"] or gate["ensemble_rmse"] >= previous_rmse:
+            break
+        previous_rmse = gate["ensemble_rmse"]
+        if name != "pred_part2":
+            selected.append(name)
+    return selected
+
+
+def prequential_fusion(oof: pd.DataFrame, columns: list[str] | None = None) -> pd.DataFrame:
+    """Choose members and weights using earlier folds, or score an explicitly fixed membership."""
     result = oof.copy()
     result["pred_fusion"] = np.nan
     for fold in sorted(result["fold"].unique()):
         prior = result.loc[result["fold"] < fold]
-        weights = np.ones(len(columns))
+        members = eligible_fusion_columns(prior) if columns is None else columns
+        weights = np.ones(len(members))
         if len(prior):
-            errors = np.sqrt(np.mean((prior[columns].to_numpy() - prior["actual"].to_numpy()[:, None]) ** 2, axis=0))
+            errors = np.sqrt(np.mean((prior[members].to_numpy() - prior["actual"].to_numpy()[:, None]) ** 2, axis=0))
             weights = 1 / np.maximum(errors, 1e-12)
         weights /= weights.sum()
         mask = result["fold"] == fold
-        result.loc[mask, "pred_fusion"] = result.loc[mask, columns].to_numpy() @ weights
+        result.loc[mask, "pred_fusion"] = result.loc[mask, members].to_numpy() @ weights
     return result

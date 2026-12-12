@@ -17,9 +17,9 @@ from gas_time_contract import (
 
 def test_prospective_release_contract_accepts_tuesday_publication():
     decision, anchor, target = validate_prospective_forecast(
-        decision_date="2026-09-08",
-        anchor_week="2026-09-07",
-        target_date="2026-09-14",
+        decision_date="2026-09-15",
+        anchor_week="2026-09-14",
+        target_date="2026-09-21",
         is_live_forecast=1,
     )
     assert (decision.weekday(), anchor.weekday(), target.weekday()) == (1, 0, 0)
@@ -55,14 +55,14 @@ def test_legacy_rows_do_not_enter_live_cohort():
         "pred_fusion": 3.77,
     }
     valid = {
-        "decision_date": "2026-09-08",
+        "decision_date": "2026-09-09",
         "anchor_week": "2026-09-07",
         "target_date": "2026-09-14",
         "is_live_forecast": 1,
         "pred_fusion": 3.91,
         "pred_persistence": 3.90,
         "schema_version": PROTOCOL_SCHEMA,
-        "run_utc": "2026-09-08T19:00:00+00:00",
+        "run_utc": "2026-09-09T19:00:00+00:00",
         "pipeline_run_id": "test-run",
         "source_code_sha": "a" * 40,
     }

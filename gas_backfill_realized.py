@@ -186,15 +186,17 @@ def fetch_gas_history_eia_api(start: str, end: str) -> pd.Series:
         return pd.Series(dtype=float)
 
 
-def fetch_gas_history_master(start: str, end: str) -> pd.Series:
-    """Fetch authoritative current observations, then supplement with local history.
-
-    A non-empty local parquet must not prevent an API refresh: that was the
-    reason matured rows remained unfilled while workflows still passed.
-    """
+def fetch_gas_history_master(start: str, end: str, target_dates=None) -> pd.Series:
+    """Use FRED first, then EIA for missing target Mondays, then verified local history."""
+    dates = pd.date_range(start, end, freq="W-MON") if target_dates is None else target_dates
+    required = pd.DatetimeIndex(dates)
     authoritative = observed_monday_prices(fetch_gas_history_fred(start, end)).dropna()
-    if authoritative.empty:
-        authoritative = observed_monday_prices(fetch_gas_history_eia_api(start, end)).dropna()
+    missing = required.difference(authoritative.index)
+    if len(missing):
+        supplemental = fetch_gas_history_eia_api(
+            missing.min().date().isoformat(), missing.max().date().isoformat()
+        )
+        authoritative = authoritative.combine_first(observed_monday_prices(supplemental).dropna())
 
     local = pd.Series(dtype=float)
     master_path = PROJECT_DIR / "artifacts_part0" / "gas_weekly_master.parquet"
@@ -255,6 +257,11 @@ def _lookup_price(
     return price_map.get(d.normalize())
 
 
+def _has_exact_actual(row, target_date: pd.Timestamp) -> bool:
+    price = _safe_float(row.get("actual"))
+    return np.isfinite(price) and price > 0 and _to_date(row.get("actual_date")) == target_date
+
+
 def backfill(
     df: pd.DataFrame,
     price_history: pd.Series,
@@ -264,16 +271,8 @@ def backfill(
     Fill actual realized prices into matured prediction log rows.
     Returns (updated_df, matured_count, newly_backfilled_count).
 
-    FIX (Audit 2026-08):
-      - --force was parsed by the CLI but never honored; realized rows were
-        silently rewritten on every run regardless. Already-realized rows are
-        now skipped unless force=True (idempotent by default).
-      - Direction accuracy previously read the "prior" row by integer
-        position (df.at[idx - 1, ...]), assuming the log was ordered and
-        contiguous. The prior week's price now comes from the fetched EIA
-        price history itself (target_date - 7d), which is robust to log
-        gaps, re-ordering, and the target_date-sorted upsert in Part 3.
-      - Rows are processed in target_date order for deterministic output.
+    Preserve valid existing outcomes unless forced. Score direction from the
+    persistence price recorded at issue time, even when intervening weeks are missing.
     """
     today = eastern_today()
     # Build date -> price lookup
@@ -314,7 +313,7 @@ def backfill(
 
         matured_count += 1
 
-        already_done = np.isfinite(_safe_float(row.get("actual", np.nan)))
+        already_done = _has_exact_actual(row, target_date)
         if already_done and not force:
             continue
 
@@ -402,22 +401,30 @@ def main(argv=None) -> int:
         print("[Backfill] ERROR: 'target_date' column missing from prediction log.")
         return 1
 
-    dates = pd.to_datetime(df["target_date"], errors="coerce").dropna()
-    if dates.empty:
-        print("[Backfill] No valid target dates found.")
+    today = eastern_today()
+    needed = set()
+    for row in df.to_dict(orient="records"):
+        if protocol_eligible_record(row):
+            target = _to_date(row["target_date"])
+            if target <= today and (args.force or not _has_exact_actual(row, target)):
+                needed.add(target)
+    if not needed:
+        print("[Backfill] No eligible target requires an outcome refresh.")
         return 0
 
-    start_str = (dates.min() - pd.Timedelta(days=14)).strftime("%Y-%m-%d")
-    end_str   = (eastern_today() + pd.Timedelta(days=7)).strftime("%Y-%m-%d")
-    print(f"[Backfill] Fetching price history {start_str} -> {end_str}...")
-
-    price_history = fetch_gas_history_master(start_str, end_str)
+    start_str, end_str = (date.date().isoformat() for date in (min(needed), max(needed)))
+    print(f"[Backfill] Fetching {len(needed)} target Mondays from {start_str} to {end_str}...")
+    price_history = fetch_gas_history_master(start_str, end_str, sorted(needed))
 
     if price_history.empty:
         print("[Backfill] WARN: No price history fetched. Check API keys.")
         print("[Backfill] Set FRED_API_KEY or EIA_API_KEY environment variable.")
         return 1
 
+    pending = sorted(needed.difference(price_history.dropna().index))
+    if pending:
+        print("[Backfill] No exact observation available for: " +
+              ", ".join(date.date().isoformat() for date in pending))
     latest_price = pd.Timestamp(price_history.index.max()).date()
     print(f"[Backfill] Latest realized price: ${float(price_history.iloc[-1]):.3f}/gal "
           f"on {latest_price}")

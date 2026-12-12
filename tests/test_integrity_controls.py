@@ -158,7 +158,7 @@ def test_part3_core_lineage_verifies_run_anchor_and_tape(tmp_path, monkeypatch):
 def _prospective_row(value=3.9):
     return pd.Series(
         {
-            "decision_date": "2026-09-08",
+            "decision_date": "2026-09-09",
             "target_date": "2026-09-14",
             "anchor_week": "2026-09-07",
             "week_date": "2026-09-07",
@@ -168,7 +168,7 @@ def _prospective_row(value=3.9):
             "schema_version": "V2_RELEASE_LEDGER",
             "pipeline_run_id": "run-two",
             "pred_persistence": 3.9,
-            "run_utc": "2026-09-08T19:00:00+00:00",
+            "run_utc": "2026-09-09T19:00:00+00:00",
             "source_code_sha": "a" * 40,
         }
     )
@@ -190,7 +190,7 @@ def test_prediction_ledger_is_immutable_and_detects_duplicates(tmp_path):
 
 
 def test_build_prediction_row_requires_a_future_target(monkeypatch):
-    monkeypatch.setattr(part3, "eastern_today", lambda: pd.Timestamp("2026-09-08"))
+    monkeypatch.setattr(part3, "eastern_today", lambda: pd.Timestamp("2026-09-09"))
     fusion = pd.DataFrame(
         {
             "week_date": [pd.Timestamp("2026-09-07")],

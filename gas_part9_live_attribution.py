@@ -21,36 +21,9 @@ Pipeline position: FINAL — after Part3.
 """
 from __future__ import annotations
 
-import sys as _sys
-import os as _os
+from gas_colab import IN_COLAB as _IN_COLAB, initialize
 
-_IN_COLAB = "google.colab" in _sys.modules
-_DRIVE_ROOT = _os.environ.get(
-    "GASPRICE_ROOT",
-    "/content/drive/MyDrive/GasPriceForecast" if _IN_COLAB
-    else _os.path.join(_os.path.expanduser("~"), "GasPriceForecast"),
-)
-
-
-def _colab_init(extra_packages=None):
-    if _IN_COLAB:
-        if not _os.path.exists("/content/drive/MyDrive"):
-            from google.colab import drive
-            drive.mount("/content/drive")
-        _os.makedirs(_DRIVE_ROOT, exist_ok=True)
-        _os.environ.setdefault("GASPRICE_ROOT", _DRIVE_ROOT)
-    if extra_packages:
-        import importlib, subprocess
-        for pkg in extra_packages:
-            mod = pkg.split("[")[0].replace("-", "_").split("==")[0]
-            try:
-                importlib.import_module(mod)
-            except ImportError:
-                subprocess.run([_sys.executable, "-m", "pip", "install", pkg, "-q"],
-                               capture_output=True)
-
-
-_colab_init(extra_packages=["scipy", "pyarrow"])
+initialize(["scipy", "pyarrow"])
 
 import os, warnings
 from dataclasses import dataclass
@@ -61,14 +34,14 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-from gas_forecast_statistics import compare_squared_errors
+from gas_forecast_statistics import compare_squared_errors, directional_accuracy
 from gas_time_contract import (
     eastern_today, pipeline_identity, protocol_eligible_record, read_prediction_log, strict_json_dump,
 )
 
 warnings.filterwarnings("ignore")
 
-SCRIPT_VERSION = "GAS_PART9_V3_HAC_ELIGIBLE_COHORT"
+SCRIPT_VERSION = "GAS_PART9_V4_PAIRED_LIVE_ATTRIBUTION"
 
 
 @dataclass(frozen=True)
@@ -124,35 +97,23 @@ def _safe_float(x) -> float:
 
 def _mape(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     mask = np.isfinite(y_true) & np.isfinite(y_pred) & (y_true != 0)
-    if mask.sum() < 2:
+    if not mask.any():
         return np.nan
     return float(np.mean(np.abs((y_true[mask] - y_pred[mask]) / y_true[mask])) * 100)
 
 
 def _rmse(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     mask = np.isfinite(y_true) & np.isfinite(y_pred)
-    if mask.sum() < 2:
+    if not mask.any():
         return np.nan
     return float(np.sqrt(np.mean((y_true[mask] - y_pred[mask]) ** 2)))
 
 
 def _mae(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     mask = np.isfinite(y_true) & np.isfinite(y_pred)
-    if mask.sum() < 2:
+    if not mask.any():
         return np.nan
     return float(np.mean(np.abs(y_true[mask] - y_pred[mask])))
-
-
-def _dir_acc(y_true: np.ndarray, y_pred: np.ndarray) -> float:
-    """Direction accuracy: did we correctly call price-up vs price-down?"""
-    if len(y_true) < 2:
-        return np.nan
-    true_dir = np.sign(np.diff(y_true))
-    pred_dir = np.sign(np.diff(y_pred))
-    mask = np.isfinite(true_dir) & np.isfinite(pred_dir)
-    if mask.sum() < 2:
-        return np.nan
-    return float(np.mean(true_dir[mask] == pred_dir[mask]))
 
 
 # ── Load prediction log ────────────────────────────────────────────────────────
@@ -205,61 +166,45 @@ def load_realized_rows(predlog_path: Path) -> pd.DataFrame:
 
 # ── Performance metrics ────────────────────────────────────────────────────────
 
-def compute_all_time_metrics(df: pd.DataFrame) -> Dict[str, float]:
-    y_true = df["actual"].values
-    y_pred = df["pred_fusion"].values
-    direction = pd.to_numeric(
-        df.get("direction_correct", pd.Series(np.nan, index=df.index)),
-        errors="coerce",
-    )
+def _forecast_metrics(df: pd.DataFrame, forecast_column: str) -> Dict[str, float]:
+    actual = pd.to_numeric(df["actual"], errors="coerce").to_numpy(dtype=float)
+    forecast = pd.to_numeric(df[forecast_column], errors="coerce").to_numpy(dtype=float)
+    origin = pd.to_numeric(df["pred_persistence"], errors="coerce").to_numpy(dtype=float)
     return {
-        "mae":         _mae(y_true, y_pred),
-        "rmse":        _rmse(y_true, y_pred),
-        "mape":        _mape(y_true, y_pred),
-        "dir_acc":     float(direction.mean()) if direction.notna().any() else np.nan,
-        "n_realized":  int(np.sum(np.isfinite(y_true))),
+        "mae": _mae(actual, forecast),
+        "rmse": _rmse(actual, forecast),
+        "mape": _mape(actual, forecast),
+        "dir_acc": directional_accuracy(actual, forecast, origin),
     }
 
 
+def compute_all_time_metrics(df: pd.DataFrame) -> Dict[str, float]:
+    """Score the issued forecast on the eligible realized ledger."""
+    return {**_forecast_metrics(df, "pred_fusion"), "n_realized": len(df)}
+
+
 def compute_rolling_metrics(df: pd.DataFrame, windows: Tuple[int, ...]) -> Dict[str, Dict]:
-    """Compute metrics over rolling windows from the most recent observation."""
     result = {}
-    for w in windows:
-        tail = df.tail(w)
-        y_true = tail["actual"].values
-        y_pred = tail["pred_fusion"].values
-        direction = pd.to_numeric(
-            tail.get(
-                "direction_correct", pd.Series(np.nan, index=tail.index)
-            ),
-            errors="coerce",
-        )
-        result[f"rolling_{w}w"] = {
-            "mae":     _mae(y_true, y_pred),
-            "rmse":    _rmse(y_true, y_pred),
-            "mape":    _mape(y_true, y_pred),
-            "dir_acc": (
-                float(direction.mean()) if direction.notna().any() else np.nan
-            ),
-            "n":       int(np.sum(np.isfinite(y_true))),
-        }
+    for window in windows:
+        tail = df.tail(window)
+        result[f"rolling_{window}w"] = {**_forecast_metrics(tail, "pred_fusion"), "n": len(tail)}
     return result
 
 
-# ── Naive benchmark ────────────────────────────────────────────────────────────
-
 def compute_naive_metrics(df: pd.DataFrame) -> Dict[str, float]:
-    """Evaluate the persistence value stored when each forecast was issued."""
-    y_true = pd.to_numeric(df["actual"], errors="coerce").values
-    y_naive = pd.to_numeric(
-        df.get("pred_persistence", pd.Series(np.nan, index=df.index)),
-        errors="coerce",
-    ).values
+    return _forecast_metrics(df, "pred_persistence")
+
+
+def candidate_comparison(df: pd.DataFrame) -> dict:
+    """Compare the frozen research candidate with persistence on identical targets."""
+    columns = ["actual", "pred_candidate", "pred_persistence"]
+    prices = df.reindex(columns=columns).apply(pd.to_numeric, errors="coerce")
+    paired = prices.loc[(np.isfinite(prices) & prices.gt(0)).all(axis=1)]
     return {
-        "mae": _mae(y_true, y_naive),
-        "rmse": _rmse(y_true, y_naive),
-        "mape": _mape(y_true, y_naive),
-        "dir_acc": float(np.mean(np.isclose(y_true, y_naive, rtol=0, atol=1e-12))) if len(y_true) else np.nan,
+        "forecast_column": "pred_candidate",
+        "n_paired": len(paired),
+        "candidate": _forecast_metrics(paired, "pred_candidate"),
+        "persistence": _forecast_metrics(paired, "pred_persistence"),
     }
 
 
@@ -409,12 +354,12 @@ def assess_model_health(
 
     dm_interp = dm_result.get("dm_interpretation", "")
     if dm_interp != "MODEL_SIGNIFICANTLY_BETTER":
-        issues.append("Learned forecast is not significantly better than persistence")
+        issues.append("Published forecast lacks evidence of lower squared error than persistence")
         if status == "HEALTHY":
             status = "NOT_VALIDATED"
     if dm_interp == "MODEL_WORSE_THAN_NAIVE":
-        issues.append("Model performs WORSE than naive carry benchmark (DM test)")
-        if status == "HEALTHY":
+        issues.append("Published forecast has higher mean squared error than persistence")
+        if status in {"HEALTHY", "NOT_VALIDATED"}:
             status = "WARNING"
 
     recommendation = {
@@ -457,6 +402,8 @@ def main() -> int:
             "script_version": SCRIPT_VERSION,
             "run_utc": datetime.now(timezone.utc).isoformat(),
             "n_realized": 0,
+            "forecast_column": "pred_fusion",
+            "candidate_vs_persistence": candidate_comparison(df),
             "health_status": "INSUFFICIENT_DATA",
             "message": "No realized rows in prediction log yet.",
             "cohort_contract": "prospective_exact_target_only",
@@ -575,6 +522,8 @@ def main() -> int:
         "script_version": SCRIPT_VERSION,
         "run_utc": datetime.now(timezone.utc).isoformat(),
         "n_realized": n,
+        "forecast_column": "pred_fusion",
+        "candidate_vs_persistence": candidate_comparison(df),
         "all_time_metrics": {
             k: (
                 int(v)

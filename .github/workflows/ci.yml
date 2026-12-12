@@ -38,9 +38,24 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-ci-lock.txt
 
+      - name: Isolate the locked Python dependencies
+        run: |
+          set -euo pipefail
+          python - <<'PYENV'
+          import os
+          import venv
+          from pathlib import Path
+          directory = Path(os.environ["RUNNER_TEMP"]) / "gas-ci-runtime"
+          venv.EnvBuilder(with_pip=True).create(directory)
+          scripts = directory / ("Scripts" if os.name == "nt" else "bin")
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as output:
+              print(scripts, file=output)
+          PYENV
+
       - name: Install the tested CPU dependencies
         run: |
           set -euo pipefail
+          python -c "import sys; assert sys.prefix != sys.base_prefix"
           python -m pip install --disable-pip-version-check torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu
           python -m pip install --disable-pip-version-check -r requirements-ci-lock.txt
           python -m pip check

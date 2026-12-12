@@ -30,36 +30,9 @@ Pipeline position: NINTH — after Part2a, writes the canonical prediction log.
 """
 from __future__ import annotations
 
-import sys as _sys
-import os as _os
+from gas_colab import IN_COLAB as _IN_COLAB, initialize
 
-_IN_COLAB = "google.colab" in _sys.modules
-_DRIVE_ROOT = _os.environ.get(
-    "GASPRICE_ROOT",
-    "/content/drive/MyDrive/GasPriceForecast" if _IN_COLAB
-    else _os.path.join(_os.path.expanduser("~"), "GasPriceForecast"),
-)
-
-
-def _colab_init(extra_packages=None):
-    if _IN_COLAB:
-        if not _os.path.exists("/content/drive/MyDrive"):
-            from google.colab import drive
-            drive.mount("/content/drive")
-        _os.makedirs(_DRIVE_ROOT, exist_ok=True)
-        _os.environ.setdefault("GASPRICE_ROOT", _DRIVE_ROOT)
-    if extra_packages:
-        import importlib, subprocess
-        for pkg in extra_packages:
-            mod = pkg.split("[")[0].replace("-", "_").split("==")[0]
-            try:
-                importlib.import_module(mod)
-            except ImportError:
-                subprocess.run([_sys.executable, "-m", "pip", "install", pkg, "-q"],
-                               capture_output=True)
-
-
-_colab_init(extra_packages=["pyarrow"])
+initialize(["pyarrow"])
 
 import json, os, warnings
 from dataclasses import dataclass
@@ -84,9 +57,9 @@ from gas_time_contract import (
 
 warnings.filterwarnings("ignore")
 
-from gas_validation import NESTED_PROTOCOL, aligned_oof, candidate_gate, prequential_fusion
+from gas_validation import NESTED_PROTOCOL, aligned_oof, candidate_gate, eligible_fusion_columns, prequential_fusion
 
-SCRIPT_VERSION = "GAS_PART3_V3_VERIFIED_FUSION"
+SCRIPT_VERSION = "GAS_PART3_V4_PRIOR_FOLD_SELECTION"
 
 
 @dataclass(frozen=True)
@@ -228,7 +201,10 @@ def qualified_sleeve_evidence(root: Path, cfg: Part3Config, summaries: Dict) -> 
         ("part2a", cfg.part2a_dir_name, "gas_lstm_tape.parquet", "gas_lstm_oof.csv", "pred_lstm", "lstm_sleeve_recommended"),
     ]:
         summary = qualified.get(name)
-        if not summary or not summary.get(gate):
+        if not summary:
+            continue
+        if summary.get("validation_protocol") != NESTED_PROTOCOL:
+            summary[gate] = False
             continue
         try:
             directory = root / folder
@@ -250,13 +226,15 @@ def qualified_sleeve_evidence(root: Path, cfg: Part3Config, summaries: Dict) -> 
             valid = valid and len(live) == 1 and int(live.iloc[0].get("is_live", 0)) == 1
             valid = valid and np.isfinite(float(live.iloc[0][pred_name]))
             valid = valid and aligned_oof(frames["part2"], scored)
-            valid = valid and candidate_gate(scored, pred_name)["operator_validated"]
             actual_rmse = float(np.sqrt(np.mean((scored["actual"] - scored[pred_name]) ** 2)))
-            valid = valid and actual_rmse < qualified["part2"]["val_metrics"]["ensemble_rmse"]
+            valid = valid and np.isfinite(scored[pred_name].to_numpy(dtype=float)).all()
             if not valid:
                 raise ValueError("unqualified optional evidence")
             scored[f"pred_{name}"] = scored[pred_name]
             summary["xgb_val_rmse" if name == "part2b" else "lstm_val_rmse"] = actual_rmse
+            summary[gate] = bool(summary.get(gate)
+                                 and candidate_gate(scored, pred_name)["operator_validated"]
+                                 and actual_rmse < qualified["part2"]["val_metrics"]["ensemble_rmse"])
             frames[name] = scored
         except (OSError, ValueError, KeyError, TypeError) as exc:
             print(f"[Part3] {name} excluded: {exc}")
@@ -266,18 +244,28 @@ def qualified_sleeve_evidence(root: Path, cfg: Part3Config, summaries: Dict) -> 
 
 def governed_fusion_weights(summaries: Dict, frames: Dict) -> Tuple[Dict, List[str], pd.DataFrame, Dict]:
     """Score the actual fusion rule and fall back to the validated core."""
-    weights, active = determine_active_sleeves(summaries)
     oof = frames["part2"][["week_date", "actual", "pred_persistence", "fold", "pred_part2"]].copy()
-    for name in active:
-        if name != "part2":
+    for name in ("part2b", "part2a"):
+        if name in frames:
             oof[f"pred_{name}"] = frames[name][f"pred_{name}"].to_numpy()
-    scored = prequential_fusion(oof, [f"pred_{name}" for name in active])
+    scored = prequential_fusion(oof)
+    scored["pred_policy_oof"] = scored["pred_fusion"]
+    qualified = eligible_fusion_columns(oof)
+    current = dict(summaries)
+    for name in ("part2b", "part2a"):
+        if f"pred_{name}" not in qualified:
+            current[name] = None
+    if not (current.get("part2b") or {}).get("xgb_sleeve_recommended"):
+        current["part2a"] = None
+    weights, active = determine_active_sleeves(current)
     validation = candidate_gate(scored, "pred_fusion")
-    if len(active) > 1 and not validation["operator_validated"]:
-        print("[Part3] Fused candidate failed its paired gate; retaining core only.")
+    if len(active) <= 1 or not validation["operator_validated"]:
         weights, active = {"part2": 1.0}, ["part2"]
-        scored = prequential_fusion(oof, ["pred_part2"])
+        scored["pred_fusion"] = scored["pred_part2"]
         validation = candidate_gate(scored, "pred_fusion")
+        validation["evaluated_forecast"] = "standalone_core"
+    else:
+        validation["evaluated_forecast"] = "prior_fold_sleeve_selection"
     return weights, active, scored, validation
 
 
@@ -534,12 +522,14 @@ def upsert_prediction_log(
             pd.Series([df.at[index, "pred_fusion"]]), errors="coerce"
         ).iloc[0]
         new = float(new_row["pred_fusion"])
-        if not np.isfinite(old) or not np.isclose(float(old), new, atol=1e-12):
+        if not np.isfinite(old) or not np.isclose(float(old), new, rtol=0, atol=1e-12):
             raise RuntimeError(
                 f"immutable target {target} already has a different forecast"
             )
         print(f"[Part3] Immutable target {target} already published; no rewrite.")
     else:
+        if not protocol_eligible_record(new_row):
+            raise ValueError("New forecast lacks eligible issue-time evidence for its source week")
         addition = pd.DataFrame([new_row]).reindex(columns=PREDLOG_COLUMNS)
         if df.empty:
             df = addition.reset_index(drop=True)
