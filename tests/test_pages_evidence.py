@@ -63,7 +63,6 @@ def test_page_displays_staged_metrics_and_exact_target_dates(tmp_path, complete)
             result = subprocess.run([
                 browser, "--headless", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
                 "--no-first-run", "--disable-background-networking", "--no-proxy-server",
-                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost",
                 f"--user-data-dir={tmp_path / 'profile'}", "--virtual-time-budget=5000",
                 "--dump-dom", url,
             ], capture_output=True, timeout=60, check=True)
@@ -71,6 +70,9 @@ def test_page_displays_staged_metrics_and_exact_target_dates(tmp_path, complete)
             server.shutdown()
             thread.join()
     document = BeautifulSoup(result.stdout.decode("utf-8"), "html.parser")
+    assert document.title and document.title.get_text() == "U.S. Gas Price Forecast Laboratory", (
+        document.get_text(" ", strip=True)[:320]
+    )
     baseline = [td.get_text() for td in document.select("#validationTable tr:first-child td")]
     if complete:
         assert baseline[1:5] == ["$0.120", "$0.200", "2.75%", "0.810"]
