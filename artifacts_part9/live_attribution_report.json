@@ -1,7 +1,24 @@
 {
-  "script_version": "GAS_PART9_V3_HAC_ELIGIBLE_COHORT",
-  "run_utc": "2026-12-10T07:24:29.125173+00:00",
+  "script_version": "GAS_PART9_V4_PAIRED_LIVE_ATTRIBUTION",
+  "run_utc": "2026-12-16T07:47:38.759028+00:00",
   "n_realized": 12,
+  "forecast_column": "pred_fusion",
+  "candidate_vs_persistence": {
+    "forecast_column": "pred_candidate",
+    "n_paired": 12,
+    "candidate": {
+      "mae": 0.0929250000000001,
+      "rmse": 0.11764204534660785,
+      "mape": 2.3795650058748294,
+      "dir_acc": 0.8333333333333334
+    },
+    "persistence": {
+      "mae": 0.10091666666666661,
+      "rmse": 0.12485758553915204,
+      "mape": 2.661920799925972,
+      "dir_acc": 0.08333333333333333
+    }
+  },
   "all_time_metrics": {
     "mae": 0.1009,
     "rmse": 0.1249,
@@ -73,7 +90,7 @@
   },
   "beats_naive_pct": 0.0,
   "cohort_contract": "prospective_exact_target_only",
-  "pipeline_run_id": "48495292063",
+  "pipeline_run_id": "49746486441",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "e4659cb477d5dec61511f68d720769017b004565"
+  "source_code_sha": "14f7a028190c3c69d630785076d0dcae0b263d60"
 }

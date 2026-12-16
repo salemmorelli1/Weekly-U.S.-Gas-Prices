@@ -1,11 +1,11 @@
 {
   "script_version": "GAS_PART1_V3_POINT_IN_TIME_FEATURES",
-  "run_utc": "2026-12-09T02:01:30.615846+00:00",
-  "n_weeks": 1406,
-  "n_labeled_rows": 1405,
+  "run_utc": "2026-12-16T07:46:25.518311+00:00",
+  "n_weeks": 1407,
+  "n_labeled_rows": 1406,
   "n_live_rows": 1,
   "live_week_dates": [
-    "2026-12-07"
+    "2026-12-14"
   ],
   "n_features": 98,
   "feature_names": [
@@ -109,21 +109,21 @@
     "eia_days_supply_z"
   ],
   "target_col": "target_gas_price",
-  "target_mean": 2.628291814946619,
-  "target_std": 0.7782477809255728,
+  "target_mean": 2.6287162162162163,
+  "target_std": 0.778133517241737,
   "target_min": 1.042,
   "target_max": 4.844,
   "date_range": {
     "start": "2000-01-03",
-    "end": "2026-12-07"
+    "end": "2026-12-14"
   },
   "high_nan_features": {},
   "horizon_weeks": 1,
   "predictive_regime_features_enabled": false,
   "non_vintage_macro_features_enabled": false,
-  "feature_matrix_sha256": "73b4aed652d5d143e841a2f8f3ad79561fcf8d31dad2b022e352668d0dc2ef1a",
-  "target_sha256": "2fb09849c9b2f0b69cdbf6677e22d92a1fba72641893c1632c614204ae5ace58",
-  "pipeline_run_id": "48209480680",
+  "feature_matrix_sha256": "3abb0de4728c22bbf72f8be2cc08c5132774bda877cc5acf27399a880771427a",
+  "target_sha256": "227a3707bcc60d407a36d6b7db8664076fa4ec63042c2460e9ec7060fccca4f4",
+  "pipeline_run_id": "49746486441",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "4db4a97c8b357c365e0f6817c9bc7b64ae941a4a"
+  "source_code_sha": "14f7a028190c3c69d630785076d0dcae0b263d60"
 }

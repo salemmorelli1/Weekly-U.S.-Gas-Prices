@@ -1,6 +1,6 @@
 {
-  "script_version": "GAS_PART3_V3_VERIFIED_FUSION",
-  "run_utc": "2026-12-09T02:02:55.454216+00:00",
+  "script_version": "GAS_PART3_V4_PRIOR_FOLD_SELECTION",
+  "run_utc": "2026-12-16T07:47:37.698592+00:00",
   "active_sleeves": [
     "part2"
   ],
@@ -8,36 +8,37 @@
     "part2": 1.0
   },
   "latest_prediction": {
-    "decision_date": "2026-12-08",
-    "target_date": "2026-12-14",
-    "anchor_week": "2026-12-07",
+    "decision_date": "2026-12-16",
+    "target_date": "2026-12-21",
+    "anchor_week": "2026-12-14",
     "is_live_forecast": 1,
-    "pred_fusion": 3.295,
-    "pred_candidate": 3.2549,
-    "pred_persistence": 3.295,
+    "pred_fusion": 3.225,
+    "pred_candidate": 3.1988,
+    "pred_persistence": 3.225,
     "confidence": "NOT_VALIDATED",
     "regime": "NORMAL__STATE_3",
     "operator_validated": false,
     "publication_mode": "FAIL_CLOSED_PERSISTENCE",
-    "pipeline_run_id": "48209480680",
+    "pipeline_run_id": "49746486441",
     "pipeline_run_attempt": "1",
-    "source_code_sha": "4db4a97c8b357c365e0f6817c9bc7b64ae941a4a"
+    "source_code_sha": "14f7a028190c3c69d630785076d0dcae0b263d60"
   },
-  "prediction_log_rows": 15,
+  "prediction_log_rows": 16,
   "operator_validated": false,
   "publication_mode": "FAIL_CLOSED_PERSISTENCE",
   "fusion_operator_validation": {
     "operator_validated": false,
-    "ensemble_rmse": 0.15027449789360706,
-    "persistence_rmse": 0.12827434541757635,
-    "paired_p_value": 0.9756204950145705,
+    "ensemble_rmse": 0.14829886299949696,
+    "persistence_rmse": 0.12848286326917746,
+    "paired_p_value": 0.9663463623988499,
     "paired_test_method": "DIEBOLD_MARIANO_HLN_HAC",
-    "positive_folds": 0,
+    "positive_folds": 1,
     "required_positive_folds": 3,
-    "n_paired": 52
+    "n_paired": 52,
+    "evaluated_forecast": "standalone_core"
   },
-  "fusion_oof_sha256": "4c1dc3472284f9f15d5fe6f2b8e2de5090c36a5be76d348bec58924d3cb6486a",
-  "pipeline_run_id": "48209480680",
+  "fusion_oof_sha256": "b360dcf8da68f24316d9693551783dbfc442131663fcfa31ac686bb8928487ad",
+  "pipeline_run_id": "49746486441",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "4db4a97c8b357c365e0f6817c9bc7b64ae941a4a"
+  "source_code_sha": "14f7a028190c3c69d630785076d0dcae0b263d60"
 }
