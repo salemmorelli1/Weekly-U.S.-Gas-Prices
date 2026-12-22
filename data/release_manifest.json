@@ -1,43 +1,43 @@
 {
   "schema_version": "GAS_RELEASE_MANIFEST_V1",
-  "generated_utc": "2026-12-16T23:49:44.086348+00:00",
-  "pipeline_run_id": "49746486441",
-  "prediction_pipeline_run_id": "49746486441",
-  "source_observation_date": "2026-12-14",
-  "target_date": "2026-12-21",
+  "generated_utc": "2026-12-22T21:39:42.136326+00:00",
+  "pipeline_run_id": "51176368716",
+  "prediction_pipeline_run_id": "51176368716",
+  "source_observation_date": "2026-12-21",
+  "target_date": "2026-12-28",
   "operator_validated": "false",
   "publication_mode": "FAIL_CLOSED_PERSISTENCE",
   "files": {
     "gas_forecast_tape.csv": {
-      "sha256": "d4dcc35887a850581e5cec7127a250104a6026431ef1ae9257061425355803c2",
-      "size_bytes": 197237
+      "sha256": "945172137427f7fd801018a0aa37688b3470dc2159525917057ae1c385888937",
+      "size_bytes": 197266
     },
     "gas_fusion_oof.csv": {
-      "sha256": "b360dcf8da68f24316d9693551783dbfc442131663fcfa31ac686bb8928487ad",
-      "size_bytes": 5170
+      "sha256": "378546054e7657c8325ac97001daf09fa20f6c0102fa104d885780a096da9177",
+      "size_bytes": 5162
     },
     "gas_oof_predictions.csv": {
-      "sha256": "50b89343ed06cf6c8810d48b07c30ac876b52a1f76fc13cdcf924250bdab4480",
-      "size_bytes": 14399
+      "sha256": "a5172f37dabf9669595263a4a9e49474303488e16f19cf83990b527b79d8041d",
+      "size_bytes": 14380
     },
     "gas_part2_summary.json": {
-      "sha256": "ecbc234b74e26f5fd7b938fb5df9609c93e194c53f0499bcb078a8cf47b7703b",
-      "size_bytes": 3132
+      "sha256": "3f071003b878f22385829af27ce94525d23e5e533c5db7907fee6fa6dcaf5821",
+      "size_bytes": 3127
     },
     "gas_part2b_summary.json": {
-      "sha256": "2347ad3bd86371ef581775f26a850f6b940fb7410cf1c502b3a6d629df06bd99",
-      "size_bytes": 1412
+      "sha256": "61111ec167f5fda55e0961b3dabd524efdf4702839402d457d02bca5d6c2ef74",
+      "size_bytes": 1414
     },
     "gas_part3_summary.json": {
-      "sha256": "b55f1cf57741032682a98db31c05f95cf5e1f9803fce4b0556e8a7d402f38ad8",
-      "size_bytes": 1435
+      "sha256": "22374e47f9d14e246d52a915f2b1a42135dedf5019567d9b00588882f141dbb2",
+      "size_bytes": 1434
     },
     "gas_regime_meta.json": {
-      "sha256": "42a88ef88d1e6638170630c798c4100649717a90f165bccb59c2a410e5213258",
-      "size_bytes": 960
+      "sha256": "f6651e64a95c091c75554da035808b24b3b958a86ff8a9ce7be0d6e65953e477",
+      "size_bytes": 972
     },
     "live_attribution_report.json": {
-      "sha256": "4c801fd104ebc3329a5fe670e43f765395f31c644352ace99f819e4917bf98a2",
+      "sha256": "66c6b0a7b803993eaf67fac98dda63892658ae603a4b4b451c3972f5fb4cda38",
       "size_bytes": 2287
     },
     "live_attribution_tape.csv": {
@@ -45,25 +45,24 @@
       "size_bytes": 5523
     },
     "part0_summary.json": {
-      "sha256": "befc75aee260e0828a04cbae88f1cf6a8b2a1ba549256561ecc751c9d09681ed",
+      "sha256": "9eadb7f7e396807266b0ba372da44bd5b17e1b7ae8ada5f60f54c1363ba5eb21",
       "size_bytes": 1267
     },
     "part0c_summary.json": {
-      "sha256": "fdbcd780d113fc7fbd7758a89521ea68bd38f0f90768c45c8919db3192ff33b9",
+      "sha256": "5d881944d7a0bc6f09b48b0830ce846a976b5af042c5d6d1e8d014cba539c47e",
       "size_bytes": 1933
     },
     "part1_summary.json": {
-      "sha256": "63debf8fd6ac7ef3d690917a2c947399accc19c2037acbfa0cd0f1795243997d",
+      "sha256": "3ef822a0bcf11f50522ec95437ea8a4cba67b8bbcee9e780ab994515a2465833",
       "size_bytes": 3254
     },
     "pipeline_status.json": {
-      "sha256": "136286d5c6f46e576531b248994a5ba1ebd2ad0d50fa39d16e943565878965f5",
+      "sha256": "e8ebb4647cf92130bbcbe460a334027718075f2836c7c0945bdc5ead041c6b30",
       "size_bytes": 359
     },
     "prediction_log.csv": {
-      "sha256": "8ca2f9bafbf9c74ea59cfe187f05e3206f0a1b3420c5cf98326cf8b7f4a146f8",
-      "size_bytes": 4604
+      "sha256": "1da9365a281dfc5d7f443c6ef5c360a25b042b0628432cd4897bd5dc42626e2a",
+      "size_bytes": 4854
     }
-  },
-  "last_backfill_run_id": "49935320941"
+  }
 }
