@@ -1,70 +1,70 @@
 {
   "script_version": "GAS_PART9_V4_PAIRED_LIVE_ATTRIBUTION",
-  "run_utc": "2026-12-22T21:39:41.704007+00:00",
-  "n_realized": 13,
+  "run_utc": "2026-12-23T22:39:03.235975+00:00",
+  "n_realized": 14,
   "forecast_column": "pred_fusion",
   "candidate_vs_persistence": {
     "forecast_column": "pred_candidate",
-    "n_paired": 13,
+    "n_paired": 14,
     "candidate": {
-      "mae": 0.08807692307692318,
-      "rmse": 0.1133306326978382,
-      "mape": 2.2678393733418227,
-      "dir_acc": 0.8461538461538461
+      "mae": 0.08577142857142868,
+      "rmse": 0.11022167922613309,
+      "mape": 2.2326632642919306,
+      "dir_acc": 0.8571428571428571
     },
     "persistence": {
-      "mae": 0.09853846153846148,
-      "rmse": 0.12152017876119936,
-      "mape": 2.6241224795977365,
-      "dir_acc": 0.07692307692307693
+      "mae": 0.09735714285714282,
+      "rmse": 0.11913287899292478,
+      "mape": 2.6230403253007575,
+      "dir_acc": 0.07142857142857142
     }
   },
   "all_time_metrics": {
-    "mae": 0.0985,
-    "rmse": 0.1215,
-    "mape": 2.6241,
-    "dir_acc": 0.0769,
-    "n_realized": 13
+    "mae": 0.0974,
+    "rmse": 0.1191,
+    "mape": 2.623,
+    "dir_acc": 0.0714,
+    "n_realized": 14
   },
   "naive_metrics": {
-    "mae": 0.0985,
-    "rmse": 0.1215,
-    "mape": 2.6241,
-    "dir_acc": 0.0769
+    "mae": 0.0974,
+    "rmse": 0.1191,
+    "mape": 2.623,
+    "dir_acc": 0.0714
   },
   "rolling_metrics": {
     "rolling_4w": {
-      "mae": 0.102,
-      "rmse": 0.1185,
-      "mape": 3.0379,
+      "mae": 0.0795,
+      "rmse": 0.0913,
+      "mape": 2.4477,
       "dir_acc": 0.0,
       "n": 4
     },
     "rolling_8w": {
-      "mae": 0.112,
-      "rmse": 0.1316,
-      "mape": 3.1298,
-      "dir_acc": 0.125,
+      "mae": 0.1223,
+      "rmse": 0.1348,
+      "mape": 3.4559,
+      "dir_acc": 0.0,
       "n": 8
     },
     "rolling_13w": {
-      "mae": 0.0985,
-      "rmse": 0.1215,
-      "mape": 2.6241,
+      "mae": 0.0918,
+      "rmse": 0.1144,
+      "mape": 2.5251,
       "dir_acc": 0.0769,
       "n": 13
     },
     "rolling_26w": {
-      "mae": 0.0985,
-      "rmse": 0.1215,
-      "mape": 2.6241,
-      "dir_acc": 0.0769,
-      "n": 13
+      "mae": 0.0974,
+      "rmse": 0.1191,
+      "mape": 2.623,
+      "dir_acc": 0.0714,
+      "n": 14
     }
   },
   "diebold_mariano": {
     "dm_method": "DIEBOLD_MARIANO_HLN_HAC",
-    "dm_n": 13,
+    "dm_n": 14,
     "dm_alpha": 0.1,
     "dm_hac_lags": 2,
     "dm_mean_loss_advantage": 0.0,
@@ -81,16 +81,16 @@
   },
   "model_health": {
     "health_status": "INSUFFICIENT_DATA",
-    "n_realized": 13,
+    "n_realized": 14,
     "min_required": 52,
     "issues": [
-      "Only 13 realized observations (min 52)"
+      "Only 14 realized observations (min 52)"
     ],
     "recommendation": "Continue accumulating live data before evaluation."
   },
   "beats_naive_pct": 0.0,
   "cohort_contract": "prospective_exact_target_only",
-  "pipeline_run_id": "51176368716",
+  "pipeline_run_id": "51455172221",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "04d399f8b1ee1f64b26f29ff000acb22428e08a4"
+  "source_code_sha": "a0f2d24ace165e42963d562f16488458fc8f2f31"
 }
