@@ -49,41 +49,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
 
-          if [ ! -f data/release_manifest.json ]; then
-            echo "ERROR: data/release_manifest.json is required."
-            exit 1
-          fi
-
-          python - <<'PY'
-          import hashlib
-          import json
-          from pathlib import Path
-
-          manifest = json.loads(Path("data/release_manifest.json").read_text())
-          records = manifest.get("files", {})
-          if not records:
-              raise ValueError("release manifest has no files")
-          listed = set(records)
-          present = {
-              path.name
-              for path in Path("data").iterdir()
-              if path.is_file() and path.name != "release_manifest.json"
-          }
-          if listed != present:
-              raise ValueError(
-                  "release manifest file set mismatch: "
-                  f"missing={sorted(listed - present)}, "
-                  f"unlisted={sorted(present - listed)}"
-              )
-          for filename, record in records.items():
-              path = Path("data") / filename
-              if not path.is_file():
-                  raise FileNotFoundError(path)
-              digest = hashlib.sha256(path.read_bytes()).hexdigest()
-              if digest != record.get("sha256"):
-                  raise ValueError(f"release manifest mismatch: {path}")
-          print("Release manifest verified before Pages publication.")
-          PY
+          python gas_release_manifest.py verify
 
           if [ ! -f index.html ]; then
             echo "ERROR: index.html was not found at the repository root."

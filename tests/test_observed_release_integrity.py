@@ -1,3 +1,5 @@
+import shutil
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -11,7 +13,7 @@ import gas_part1_feature_builder as part1
 import gas_part9_live_attribution as attribution
 import gas_release_manifest as release
 from gas_source_contract import EIA_TARGET_SERIES, OBSERVATION_CONTRACT, eia_price_records, observed_monday_prices
-from gas_time_contract import protocol_eligible_record, sha256_file, strict_json_dump
+from gas_time_contract import protocol_eligible_record, read_prediction_log, sha256_file, strict_json_dump, write_prediction_log_atomic
 
 
 def ledger_row(**overrides):
@@ -114,7 +116,7 @@ def test_live_metrics_use_only_finite_exact_target_pairs(tmp_path):
 
 
 def test_direction_uses_frozen_issue_time_persistence(monkeypatch):
-    monkeypatch.setattr(backfill, 'eastern_today', lambda: pd.Timestamp('2026-09-15'))
+    monkeypatch.setattr(backfill, 'eastern_now', lambda: pd.Timestamp('2026-09-15T15:00:00-04:00'))
     prices = pd.Series([4.3,4.1], index=pd.to_datetime(['2026-09-07','2026-09-14']))
     # At issue time the last known price was 3.9; a revised 4.3 would reverse direction.
     result, _, _ = backfill.backfill(pd.DataFrame([ledger_row()]), prices)
@@ -136,15 +138,13 @@ def test_unverified_legacy_master_cannot_supply_realized_prices(tmp_path, monkey
 
 
 def test_backfill_manifest_refuses_to_resign_a_changed_forecast(tmp_path):
-    data=tmp_path/'data'; data.mkdir()
-    pd.DataFrame([ledger_row()]).to_csv(data/'prediction_log.csv',index=False)
-    strict_json_dump({'ok':True},data/'live_attribution_report.json')
-    pd.DataFrame({'n':[1]}).to_csv(data/'live_attribution_tape.csv',index=False)
-    strict_json_dump({'schema_version':release.SCHEMA,'files':{
-        p.name:{'sha256':sha256_file(p),'size_bytes':p.stat().st_size}
-        for p in data.iterdir()}},data/'release_manifest.json')
-    folder=tmp_path/'artifacts_part3'; folder.mkdir()
-    pd.DataFrame([ledger_row(pred_fusion=9.0)]).to_csv(folder/'prediction_log.csv',index=False)
+    data = tmp_path / "data"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "data", data)
+    folder = tmp_path / "artifacts_part3"
+    folder.mkdir()
+    frame = read_prediction_log(data / "prediction_log.csv")
+    frame.loc[frame.index[-1], "pred_fusion"] += 1.0
+    write_prediction_log_atomic(frame, folder / "prediction_log.csv")
     before=(data/'release_manifest.json').read_bytes()
     with pytest.raises(ValueError,match='immutable'):
         release.stage_backfill(tmp_path)

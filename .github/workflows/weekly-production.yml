@@ -74,6 +74,13 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check -r requirements-production-lock.txt
 
+      - name: Install the requested CPU LSTM runtime
+        if: steps.release.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && !inputs.skip_lstm
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -c "import torch; assert torch.version.cuda is None"
+
       - name: Validate API credentials
         if: steps.release.outputs.run == 'true'
         run: |
@@ -183,6 +190,7 @@ jobs:
           git rebase --autostash "origin/${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
           echo "committed=true" >> "$GITHUB_OUTPUT"
+          echo "Publication checks passed and the forecast was committed to ${GITHUB_REF_NAME}." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Deploy committed release to Pages
         if: steps.publish.outputs.committed == 'true'

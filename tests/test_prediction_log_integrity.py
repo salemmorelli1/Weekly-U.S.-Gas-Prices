@@ -37,8 +37,8 @@ def published_copy(tmp_path, monkeypatch):
     monkeypatch.setenv("GASPRICE_PIPELINE_RUN_ID", "offline-identifier-regression")
     monkeypatch.setattr(backfill, "PROJECT_DIR", tmp_path)
     monkeypatch.setattr(backfill, "PREDLOG_PATH", tmp_path / "artifacts_part3/prediction_log.csv")
-    monkeypatch.setattr(backfill, "eastern_today", lambda: pd.Timestamp("2026-10-14"))
-    monkeypatch.setattr(attribution, "eastern_today", lambda: pd.Timestamp("2026-10-14"))
+    monkeypatch.setattr(backfill, "eastern_now", lambda: pd.Timestamp("2026-10-14T15:00:00-04:00"))
+    monkeypatch.setattr(attribution, "eastern_now", lambda: pd.Timestamp("2026-10-14T15:00:00-04:00"))
     monkeypatch.setattr(backfill, "fetch_gas_history_master", lambda *args: pd.Series(
         [4.150], index=pd.to_datetime(["2026-10-12"])))
     return tmp_path

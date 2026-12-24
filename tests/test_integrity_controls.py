@@ -1,3 +1,5 @@
+import shutil
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -213,22 +215,8 @@ def test_build_prediction_row_requires_a_future_target(monkeypatch):
 
 
 def test_release_manifest_detects_tamper(tmp_path):
-    data = tmp_path / "data"
-    data.mkdir()
-    evidence = data / "evidence.json"
-    strict_json_dump({"ok": True}, evidence)
-    strict_json_dump(
-        {
-            "schema_version": release.SCHEMA,
-            "files": {
-                evidence.name: {
-                    "sha256": sha256_file(evidence),
-                    "size_bytes": evidence.stat().st_size,
-                }
-            },
-        },
-        data / "release_manifest.json",
-    )
+    shutil.copytree(Path(__file__).resolve().parents[1] / "data", tmp_path / "data")
+    evidence = tmp_path / "data/gas_part2_summary.json"
     release.verify_manifest(tmp_path)
     evidence.write_text('{"ok": false}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="manifest"):

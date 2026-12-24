@@ -103,7 +103,7 @@ def test_ledger_honors_the_eia_clock(decision, issued, expected):
 
 @pytest.mark.parametrize(("bad_price", "bad_date"), [(-1., "2026-09-14"), (4., "2026-09-07")])
 def test_backfill_repairs_only_invalid_outcomes_and_is_idempotent(monkeypatch, bad_price, bad_date):
-    monkeypatch.setattr(backfill, "eastern_today", lambda: pd.Timestamp("2026-09-16"))
+    monkeypatch.setattr(backfill, "eastern_now", lambda: pd.Timestamp("2026-09-16T15:00:00-04:00"))
     row = _holiday_row(actual=bad_price, actual_date=bad_date)
     prices = pd.Series([4.1], index=pd.to_datetime(["2026-09-14"]))
     first, matured, filled = backfill.backfill(pd.DataFrame([row]), prices)

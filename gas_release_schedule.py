@@ -18,6 +18,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+
 EASTERN = ZoneInfo("America/New_York")
 CALENDAR_SOURCE = "https://www.eia.gov/petroleum/gasdiesel/schedule.php"
 CALENDAR_REVIEWED = "2026-12-12"
@@ -76,12 +77,20 @@ def expected_release_at(reference_week: date) -> datetime:
     return datetime.combine(release_date, time(10), tzinfo=EASTERN)
 
 
+def observation_is_released(week: date, as_of: datetime) -> bool:
+    """A survey Monday can be scored only after its scheduled EIA publication."""
+    if as_of.tzinfo is None or as_of.utcoffset() is None:
+        raise ValueError("outcome clock must include an explicit timezone")
+    return week <= as_of.astimezone(EASTERN).date() and as_of >= expected_release_at(week)
+
+
 def decide_release_run(
     *,
     now: datetime | None = None,
     event_name: str = "workflow_dispatch",
     schedule_expression: str = "",
     status: Mapping | None = None,
+    root: Path | None = None,
 ) -> ReleaseDecision:
     if event_name not in {"schedule", "workflow_dispatch"}:
         raise ValueError(f"unsupported release event: {event_name!r}")
@@ -102,18 +111,28 @@ def decide_release_run(
     if current < release_at:
         run = False
         reason = f"before EIA scheduled release {release_at.isoformat()}{label}"
-    elif (
-        event_name == "schedule"
-        and status is not None
-        and status.get("status") == "SUCCESS"
-        and status.get("source_observation_date") == reference.isoformat()
-        and status.get("target_date") == target.isoformat()
-    ):
-        run = False
-        reason = f"already published source {reference} for target {target}"
     else:
-        run = True
-        reason = f"EIA scheduled release is due for {reference}{label}; fresh data still required"
+        previous_success = status is not None and status.get("status") == "SUCCESS"
+        if root is not None and (
+            previous_success or (root / "data/release_manifest.json").exists() or (root / "data/prediction_log.csv").exists()
+        ):
+            from gas_release_manifest import verify_published_release
+
+            published = verify_published_release(root)
+            # Base the duplicate decision on the release that was actually verified.
+            status = {"status": "SUCCESS", **published}
+        duplicate = (
+            event_name == "schedule" and status is not None and status.get("status") == "SUCCESS"
+            and status.get("source_observation_date") == reference.isoformat()
+            and status.get("target_date") == target.isoformat()
+        )
+        if duplicate and root is None:
+            raise ValueError("A scheduled duplicate requires a verified published release")
+        run = not duplicate
+        if duplicate:
+            reason = f"already published source {reference} for target {target}"
+        else:
+            reason = f"EIA scheduled release is due for {reference}{label}; fresh data still required"
     return ReleaseDecision(
         run, reason, reference.isoformat(), target.isoformat(), release_at.isoformat()
     )
@@ -148,6 +167,7 @@ def main(argv: list[str] | None = None) -> int:
             event_name=args.event,
             schedule_expression=args.schedule,
             status=status,
+            root=args.root,
         )
         print(json.dumps(asdict(decision), sort_keys=True))
         if os.environ.get("GITHUB_OUTPUT"):
@@ -156,8 +176,13 @@ def main(argv: list[str] | None = None) -> int:
             ) as handle:
                 handle.write(f"run={'true' if decision.run else 'false'}\n")
                 handle.write(f"reason={decision.reason}\n")
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                action = "Publication due" if decision.run else "Forecast skipped"
+                print(f"### {action}\n\nSource week: {decision.reference_week}. "
+                      f"Forecast target: {decision.forecast_target_week}.\n\n{decision.reason}.", file=summary)
         return 0
-    except (OSError, TypeError, ValueError) as exc:
+    except (KeyError, OSError, TypeError, ValueError) as exc:
         print(f"Release preflight error: {exc}", file=sys.stderr)
         return 2
 

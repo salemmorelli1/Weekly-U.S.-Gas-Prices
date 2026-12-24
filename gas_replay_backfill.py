@@ -86,7 +86,7 @@ def replay(*, source: Path = ROOT, require_minimal: bool = False, verbose: bool 
             before = read_prediction_log(ledger)
             identifiers = _identifiers(ledger)
             prices = pd.Series([4.150], index=pd.to_datetime(["2026-10-12"]))
-            clock = lambda: pd.Timestamp("2026-10-14")
+            clock = lambda: pd.Timestamp("2026-10-14T15:00:00-04:00")
             with ExitStack() as stack:
                 stack.enter_context(redirect_stdout(diagnostics))
                 stack.enter_context(patch.dict(os.environ, {
@@ -95,8 +95,8 @@ def replay(*, source: Path = ROOT, require_minimal: bool = False, verbose: bool 
                 }))
                 stack.enter_context(patch.object(backfill, "PROJECT_DIR", root))
                 stack.enter_context(patch.object(backfill, "PREDLOG_PATH", ledger))
-                stack.enter_context(patch.object(backfill, "eastern_today", clock))
-                stack.enter_context(patch.object(attribution, "eastern_today", clock))
+                stack.enter_context(patch.object(backfill, "eastern_now", clock))
+                stack.enter_context(patch.object(attribution, "eastern_now", clock))
                 stack.enter_context(patch.object(backfill, "fetch_gas_history_master", return_value=prices))
                 if backfill.main([]) != 0 or attribution.main() != 0:
                     raise ValueError("Offline backfill or attribution failed")
