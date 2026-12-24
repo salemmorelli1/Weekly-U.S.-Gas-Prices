@@ -29,7 +29,7 @@ def test_disposable_pipeline_trains_stages_and_backfills_without_rewriting_forec
     decision=pd.Timestamp('2026-10-06')
     monkeypatch.setattr(part0,'eastern_today',lambda:decision)
     monkeypatch.setattr(governance,'eastern_today',lambda:decision)
-    monkeypatch.setattr(attribution,'eastern_today',lambda:decision)
+    monkeypatch.setattr(attribution,'eastern_now',lambda: pd.Timestamp('2026-10-06T15:00:00-04:00'))
     class Clock(datetime):
         @classmethod
         def now(cls,tz=None):
@@ -85,8 +85,8 @@ def test_disposable_pipeline_trains_stages_and_backfills_without_rewriting_forec
         assert before.pred_fusion.iloc[0]==before.pred_persistence.iloc[0]
     else:
         assert summary['fusion_operator_validation']['operator_validated']
-    monkeypatch.setattr(backfill,'eastern_today',lambda:pd.Timestamp('2026-10-13'))
-    monkeypatch.setattr(attribution,'eastern_today',lambda:pd.Timestamp('2026-10-13'))
+    monkeypatch.setattr(backfill,'eastern_now',lambda:pd.Timestamp('2026-10-14T15:00:00-04:00'))
+    monkeypatch.setattr(attribution,'eastern_now',lambda:pd.Timestamp('2026-10-14T15:00:00-04:00'))
     updated,matured,new=backfill.backfill(before.copy(),pd.Series([prices[-1]+.02],index=pd.to_datetime(['2026-10-12'])))
     assert matured==1 and new==1
     immutable=[key for key in before if key not in {'actual','actual_date','mae','rmse','mape','direction_correct'}]

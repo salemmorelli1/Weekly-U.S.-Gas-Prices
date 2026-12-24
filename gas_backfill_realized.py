@@ -9,14 +9,14 @@ Behavior
 --------
 - Mounts Google Drive when running in Colab
 - Reads the canonical prediction_log.csv from artifacts_part3/
-- For each matured row (target_date <= today), fetches the EIA actual
+- For each matured row, fetches the released EIA actual for its target Monday
   weekly gas price (GASREGCOVW via FRED or EIA API)
 - Computes MAE, MAPE, direction_correct for each backfilled row
 - Writes updated prediction_log.csv back in place
 
 Maturity rule
 -------------
-A prediction is considered matured when target_date <= today.
+A prediction matures at the target survey's scheduled EIA publication time.
 EIA publishes Monday observations around 10 a.m. Eastern on Tuesday, or on
 Wednesday after a government holiday. Rows are scored only on their exact
 target date; nearby observations are never substituted.
@@ -32,6 +32,7 @@ import argparse
 import json
 import os
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -39,9 +40,10 @@ import numpy as np
 import pandas as pd
 
 from gas_time_contract import (
-    assert_immutable_prediction_inputs, eastern_today, protocol_eligible_record,
+    assert_immutable_prediction_inputs, eastern_now, protocol_eligible_record,
     read_prediction_log, write_prediction_log_atomic,
 )
+from gas_release_schedule import observation_is_released
 
 # ── Colab / environment detection ─────────────────────────────────────────────
 _IN_COLAB = "google.colab" in sys.modules
@@ -266,6 +268,8 @@ def backfill(
     df: pd.DataFrame,
     price_history: pd.Series,
     force: bool = False,
+    *,
+    as_of: datetime | None = None,
 ) -> Tuple[pd.DataFrame, int, int]:
     """
     Fill actual realized prices into matured prediction log rows.
@@ -274,7 +278,7 @@ def backfill(
     Preserve valid existing outcomes unless forced. Score direction from the
     persistence price recorded at issue time, even when intervening weeks are missing.
     """
-    today = eastern_today()
+    as_of = eastern_now() if as_of is None else as_of
     # Build date -> price lookup
     price_map: Dict[pd.Timestamp, float] = {
         idx.normalize(): float(val)
@@ -302,13 +306,13 @@ def backfill(
     for idx in order:
         row = df.loc[idx]
         target_date = _to_date(row.get("target_date"))
-        if target_date is None or target_date > today:
-            continue
         if not protocol_eligible_record(row):
             print(
                 f"[Backfill] Skipping protocol-ineligible row at index {idx}: "
                 f"decision={row.get('decision_date')} target={row.get('target_date')}"
             )
+            continue
+        if not observation_is_released(target_date.date(), as_of):
             continue
 
         matured_count += 1
@@ -401,12 +405,12 @@ def main(argv=None) -> int:
         print("[Backfill] ERROR: 'target_date' column missing from prediction log.")
         return 1
 
-    today = eastern_today()
+    as_of = eastern_now()
     needed = set()
     for row in df.to_dict(orient="records"):
         if protocol_eligible_record(row):
             target = _to_date(row["target_date"])
-            if target <= today and (args.force or not _has_exact_actual(row, target)):
+            if observation_is_released(target.date(), as_of) and (args.force or not _has_exact_actual(row, target)):
                 needed.add(target)
     if not needed:
         print("[Backfill] No eligible target requires an outcome refresh.")
@@ -430,7 +434,7 @@ def main(argv=None) -> int:
           f"on {latest_price}")
 
     # Backfill
-    df_updated, matured, newly = backfill(df.copy(deep=True), price_history, force=args.force)
+    df_updated, matured, newly = backfill(df.copy(deep=True), price_history, force=args.force, as_of=as_of)
     assert_immutable_prediction_inputs(df, df_updated)
 
     # Summary stats

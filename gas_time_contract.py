@@ -8,7 +8,6 @@ Monday.  This module deliberately contains no network access.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import os
@@ -20,6 +19,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from gas_release_schedule import expected_release_at
+from gas_release_manifest import sha256_file as sha256_file
 
 EASTERN = ZoneInfo("America/New_York")
 PROTOCOL_SCHEMA = "V2_RELEASE_LEDGER"
@@ -191,14 +191,6 @@ def pipeline_identity() -> dict[str, str]:
         "pipeline_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "1").strip() or "1",
         "source_code_sha": os.environ.get("GITHUB_SHA", "").strip() or "LOCAL",
     }
-
-
-def sha256_file(path: str | Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _json_safe(value: Any) -> Any:

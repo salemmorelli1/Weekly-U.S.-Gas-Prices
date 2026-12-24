@@ -36,8 +36,9 @@ import pandas as pd
 
 from gas_forecast_statistics import compare_squared_errors, directional_accuracy
 from gas_time_contract import (
-    eastern_today, pipeline_identity, protocol_eligible_record, read_prediction_log, strict_json_dump,
+    eastern_now, pipeline_identity, protocol_eligible_record, read_prediction_log, strict_json_dump,
 )
+from gas_release_schedule import observation_is_released
 
 warnings.filterwarnings("ignore")
 
@@ -148,10 +149,11 @@ def load_realized_rows(predlog_path: Path) -> pd.DataFrame:
         np.isfinite(df[actual_col]) & df[actual_col].gt(0)
         & np.isfinite(baseline) & baseline.gt(0)
         & actual_dates.eq(targets)
-        & targets.le(eastern_today())
         & df["protocol_eligible"].eq(1)
     )
-    realized = df.loc[complete].copy()
+    as_of = eastern_now()
+    released_dates = {target for target in targets[complete] if observation_is_released(target.date(), as_of)}
+    realized = df.loc[complete & targets.isin(released_dates)].copy()
     if realized["target_date"].duplicated().any():
         raise ValueError("Duplicate realized target dates cannot count as independent forecasts")
 

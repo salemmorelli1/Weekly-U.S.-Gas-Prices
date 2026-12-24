@@ -1,18 +1,20 @@
 """Real holiday/date regressions for the production release preflight."""
 
+import csv
 import json
 import os
 import shlex
 import shutil
 import subprocess
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 import yaml
 
 import gas_release_schedule as schedule
+import gas_release_manifest as release
 import gas_run_weekly_prediction as runner
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -137,9 +139,9 @@ CURRENT_STATUS = {
     [
         ("2026-10-13T16:46:00-04:00", "30 11 * * 2", "schedule", None, False),
         ("2026-10-14T11:30:00-04:00", "30 11 * * 3", "schedule", None, True),
-        ("2026-10-14T11:30:00-04:00", "30 11 * * 3", "schedule", CURRENT_STATUS, False),
+        ("2026-10-14T11:30:00-04:00", "30 11 * * 3", "schedule", CURRENT_STATUS, None),
         ("2026-10-13T16:46:00-04:00", "", "workflow_dispatch", None, False),
-        ("2026-10-14T11:30:00-04:00", "", "workflow_dispatch", CURRENT_STATUS, True),
+        ("2026-10-14T11:30:00-04:00", "", "workflow_dispatch", CURRENT_STATUS, None),
         # Scheduler lateness must not turn a due source week into a silent skip.
         ("2026-10-15T11:30:00-04:00", "30 11 * * 2", "schedule", None, True),
         (
@@ -147,7 +149,7 @@ CURRENT_STATUS = {
             "30 11 * * 3",
             "schedule",
             {**CURRENT_STATUS, "target_date": "2026-10-12"},
-            True,
+            None,
         ),
     ],
 )
@@ -192,6 +194,11 @@ def test_actual_workflow_preflight_outputs(tmp_path, clock, cron, event, status,
         text=True,
         timeout=15,
     )
+    if due is None:
+        # A status-only checkout must neither skip as published nor write over history.
+        assert result.returncode == 2 and "release_manifest.json" in result.stderr
+        assert not output.exists()
+        return
     assert result.returncode == 0, result.stderr
     decision = json.loads(result.stdout)
     assert decision["run"] is due
@@ -249,6 +256,94 @@ def test_malformed_status_fails_preflight(tmp_path):
     )
     assert result.returncode == 2
     assert "JSON object" in result.stderr
+
+
+@pytest.fixture
+def published(tmp_path):
+    shutil.copytree(ROOT / "data", tmp_path / "data")
+    canonical = tmp_path / "artifacts_part3"
+    canonical.mkdir()
+    for name in ("pipeline_status.json", "gas_part3_summary.json", "prediction_log.csv"):
+        shutil.copyfile(ROOT / "artifacts_part3" / name, canonical / name)
+    return tmp_path
+
+
+def test_verified_release_skips_once_and_allows_manual_and_new_week(published, monkeypatch):
+    status = json.loads((published / "data/pipeline_status.json").read_text())
+    source = date.fromisoformat(status["source_observation_date"])
+    target = date.fromisoformat(status["target_date"])
+    now = schedule.expected_release_at(source) + timedelta(days=1)
+    output, summary = published / "output", published / "summary"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    options = ["--root", str(published), "--event", "schedule", "--schedule", "30 11 * * 3"]
+    assert schedule.main([*options, "--now", now.isoformat()]) == 0
+    assert "run=false" in output.read_text().splitlines()
+    assert "already published" in summary.read_text() and str(target) in summary.read_text()
+    assert schedule.main(["--root", str(published), "--event", "workflow_dispatch", "--now", now.isoformat()]) == 0
+    assert schedule.main([*options, "--now", schedule.expected_release_at(target).isoformat()]) == 0
+    assert output.read_text().splitlines().count("run=true") == 2
+
+
+def test_pages_build_copies_only_a_verified_release(published):
+    for name in ("gas_release_manifest.py", "gas_release_schedule.py", "index.html"):
+        shutil.copyfile(ROOT / name, published / name)
+    workflow = yaml.safe_load((ROOT / ".github/workflows/pages.yml").read_text())
+    script = next(step["run"] for step in workflow["jobs"]["build"]["steps"] if step["name"] == "Prepare static site")
+    run = [workflow_bash(), "-c", script]
+    good = subprocess.run(run, cwd=published, capture_output=True, text=True, timeout=30)
+    assert good.returncode == 0, good.stderr
+    staged = published / "_site/data"
+    assert {p.name: p.read_bytes() for p in staged.iterdir()} == {
+        p.name: p.read_bytes() for p in (published / "data").iterdir()
+    }
+    shutil.rmtree(published / "_site")
+    (published / "artifacts_part3/prediction_log.csv").unlink()
+    bad = subprocess.run(run, cwd=published, capture_output=True, text=True, timeout=30)
+    assert bad.returncode != 0 and not staged.exists()
+
+
+@pytest.mark.parametrize("damage", ["subset", "divergent", "price", "missing_target", "duplicate_target", "backfill_id"])
+def test_incomplete_or_contradictory_evidence_cannot_skip_or_publish(published, monkeypatch, damage):
+    data = published / "data"
+    canonical = published / "artifacts_part3"
+    path = data / "release_manifest.json"
+    manifest = json.loads(path.read_text())
+    ledger = data / "prediction_log.csv"
+    if damage == "subset":
+        ledger.unlink()
+        del manifest["files"][ledger.name]
+    elif damage == "divergent":
+        (canonical / ledger.name).write_bytes(ledger.read_bytes() + b"\n")
+    elif damage == "backfill_id":
+        manifest["last_backfill_run_id"] = "unrelated-run"
+    else:
+        with ledger.open(newline="") as stream:
+            reader = csv.DictReader(stream)
+            rows = list(reader)
+            fields = reader.fieldnames
+        issued = next(row for row in rows if row["target_date"] == manifest["target_date"])
+        if damage == "price":
+            issued["pred_fusion"] = str(float(issued["pred_fusion"]) + 0.001)
+        elif damage == "missing_target":
+            rows.remove(issued)
+        else:
+            rows.append(issued)
+        with ledger.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        shutil.copyfile(ledger, canonical / ledger.name)
+        manifest["files"][ledger.name] = {"sha256": release.sha256_file(ledger), "size_bytes": ledger.stat().st_size}
+    path.write_text(json.dumps(manifest))
+    with pytest.raises((OSError, ValueError)):
+        release.verify_published_release(published)
+    output = published / "outputs"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    when = schedule.expected_release_at(date.fromisoformat(manifest["source_observation_date"])) + timedelta(days=1)
+    assert schedule.main(["--root", str(published), "--event", "schedule", "--schedule", "30 11 * * 3",
+                          "--now", when.isoformat()]) == 2
+    assert not output.exists()
 
 
 @pytest.mark.parametrize(
