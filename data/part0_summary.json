@@ -1,7 +1,7 @@
 {
   "script_version": "GAS_PART0_V4_NAMED_WEEKLY_COLUMNS",
-  "run_utc": "2026-12-22T21:38:20.113733+00:00",
-  "n_weeks": 1408,
+  "run_utc": "2026-12-29T22:19:34.906412+00:00",
+  "n_weeks": 1409,
   "n_columns": 19,
   "columns": [
     "week_date",
@@ -28,19 +28,19 @@
   "price_observation_contract": "EXACT_MONDAY_NO_FILL_V1",
   "target_series_id": "GASREGCOVW",
   "freshness": {
-    "latest_week": "2026-12-21",
-    "forecast_target_week": "2026-12-28",
-    "decision_date_eastern": "2026-12-22",
+    "latest_week": "2026-12-28",
+    "forecast_target_week": "2027-01-04",
+    "decision_date_eastern": "2026-12-29",
     "age_days": 1,
-    "n_weeks": 1408,
+    "n_weeks": 1409,
     "has_min_history": true,
     "source_week_is_monday": true,
     "target_is_prospective": true,
     "data_freshness_ok": true,
     "freshness_status": "OK"
   },
-  "master_parquet_sha256": "e5237eea6ca5f83e0657100392e206a2972b56272ee71cf16d0003231a17e37c",
-  "pipeline_run_id": "51176368716",
+  "master_parquet_sha256": "0d6c57610d1b0036bf04c1c327d4a6b3f94b72a572d89d4dbb097d144a9d8d0a",
+  "pipeline_run_id": "52626034976",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "04d399f8b1ee1f64b26f29ff000acb22428e08a4"
+  "source_code_sha": "da096c7a7083a4faec2633abec22f7d0597a2aa6"
 }

@@ -1,6 +1,6 @@
 {
   "script_version": "GAS_PART3_V4_PRIOR_FOLD_SELECTION",
-  "run_utc": "2026-12-22T21:39:40.761573+00:00",
+  "run_utc": "2026-12-29T22:23:11.533895+00:00",
   "active_sleeves": [
     "part2"
   ],
@@ -8,37 +8,37 @@
     "part2": 1.0
   },
   "latest_prediction": {
-    "decision_date": "2026-12-22",
-    "target_date": "2026-12-28",
-    "anchor_week": "2026-12-21",
+    "decision_date": "2026-12-29",
+    "target_date": "2027-01-04",
+    "anchor_week": "2026-12-28",
     "is_live_forecast": 1,
-    "pred_fusion": 3.143,
-    "pred_candidate": 3.1231,
-    "pred_persistence": 3.143,
+    "pred_fusion": 3.147,
+    "pred_candidate": 3.1779,
+    "pred_persistence": 3.147,
     "confidence": "NOT_VALIDATED",
-    "regime": "NORMAL__STATE_0",
+    "regime": "NORMAL__STATE_1",
     "operator_validated": false,
     "publication_mode": "FAIL_CLOSED_PERSISTENCE",
-    "pipeline_run_id": "51176368716",
+    "pipeline_run_id": "52626034976",
     "pipeline_run_attempt": "1",
-    "source_code_sha": "04d399f8b1ee1f64b26f29ff000acb22428e08a4"
+    "source_code_sha": "da096c7a7083a4faec2633abec22f7d0597a2aa6"
   },
-  "prediction_log_rows": 17,
+  "prediction_log_rows": 18,
   "operator_validated": false,
   "publication_mode": "FAIL_CLOSED_PERSISTENCE",
   "fusion_operator_validation": {
     "operator_validated": false,
-    "ensemble_rmse": 0.14882290773947748,
-    "persistence_rmse": 0.1287755202489379,
-    "paired_p_value": 0.9493988742069925,
+    "ensemble_rmse": 0.1531256829089703,
+    "persistence_rmse": 0.1287094969898671,
+    "paired_p_value": 0.969582989694347,
     "paired_test_method": "DIEBOLD_MARIANO_HLN_HAC",
     "positive_folds": 1,
     "required_positive_folds": 3,
     "n_paired": 52,
     "evaluated_forecast": "standalone_core"
   },
-  "fusion_oof_sha256": "378546054e7657c8325ac97001daf09fa20f6c0102fa104d885780a096da9177",
-  "pipeline_run_id": "51176368716",
+  "fusion_oof_sha256": "8cb4189980143b83568fa816b752e1e304a2e76a67a45cf5049cd0e35e5228e4",
+  "pipeline_run_id": "52626034976",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "04d399f8b1ee1f64b26f29ff000acb22428e08a4"
+  "source_code_sha": "da096c7a7083a4faec2633abec22f7d0597a2aa6"
 }

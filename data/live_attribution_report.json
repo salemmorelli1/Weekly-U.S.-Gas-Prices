@@ -1,6 +1,6 @@
 {
   "script_version": "GAS_PART9_V4_PAIRED_LIVE_ATTRIBUTION",
-  "run_utc": "2026-12-23T22:39:03.235975+00:00",
+  "run_utc": "2026-12-29T22:23:12.350188+00:00",
   "n_realized": 14,
   "forecast_column": "pred_fusion",
   "candidate_vs_persistence": {
@@ -90,7 +90,7 @@
   },
   "beats_naive_pct": 0.0,
   "cohort_contract": "prospective_exact_target_only",
-  "pipeline_run_id": "51455172221",
+  "pipeline_run_id": "52626034976",
   "pipeline_run_attempt": "1",
-  "source_code_sha": "a0f2d24ace165e42963d562f16488458fc8f2f31"
+  "source_code_sha": "da096c7a7083a4faec2633abec22f7d0597a2aa6"
 }
